@@ -78,15 +78,16 @@ These come from `SPEC.md` and are easy to break by accident.
 
 ## Commands
 
-Fill this section in once the project is scaffolded, and keep it current.
+Run these in a terminal, in the project folder.
 
-- Install:
-- Run locally:
-- Type check:
-- Lint:
-- Test:
-- Create a migration:
-- Apply migrations:
+- Install: `npm install`
+- Run locally: `npm run dev`, then open http://localhost:3000 (needs `.env.local`; copy `.env.example` and fill it in)
+- Type check: `npm run typecheck`
+- Lint: `npm run lint`
+- Test: `npm test`
+- Create a migration: `npx supabase migration new short_name` (then edit the new file in `supabase/migrations`)
+- Apply migrations: push to `main`, or GitHub > Actions > "Apply database migrations" > Run workflow
+- Local Supabase (optional, needs Docker): `npx supabase start`, then `npx supabase stop` when done
 
 ## Definition of done
 

@@ -1,0 +1,55 @@
+# Progress
+
+## Milestone 1: Foundation and Today
+
+Status: built and checked locally; waiting for the owner to connect Supabase and Vercel and try it on a phone.
+
+### Done
+
+- Next.js 16 app (App Router, TypeScript strict, Tailwind 4), mobile first at 380px.
+- Database migration `supabase/migrations/20261201000000_milestone1_core.sql`: `family`, `member`, `child`, `item` (one-off), `completion`.
+- Row-level security on every table, limited to members of the same family. Anonymous visitors get nothing.
+- Tests prove another family cannot read, write, change or delete rows, cannot point items at another family's child or parent, and that completion times come from the server (`tests/db/rls.test.ts`).
+- Sign-in by email magic link (`/sign-in`, `/auth/confirm`). Signed-out visitors are sent to sign-in.
+- First-run setup (`/setup`): your name, children, optional placeholder for the other parent. Time zone taken from the device.
+- Today (`/today`): today's items in time order, one-tap "Mark done", 10-second undo, "Did something else" quick-add in three taps, "Also done today", next three upcoming items, empty, loading and error states.
+- Add item (`/items/new`): one-off item for any date.
+- GitHub Actions: checks on every push; "Apply database migrations" on demand and on main.
+
+### Next
+
+- Owner: connect Supabase and Vercel, run the migration workflow, test on a phone.
+- Then milestone 2, when the owner says so.
+
+### Decisions
+
+| Decision | Why |
+| --- | --- |
+| Project and package named `copaire` | Owner chose it over the placeholder `coparent-app`. |
+| Repo stays public for now | Owner's call, to make testing easy. No secrets are committed. Revisit before real families use it. |
+| Marking another parent's item done records you as the doer | That is the fact. The item still shows who was responsible. Confirmed by owner. |
+| Undo covers both "Mark done" and quick-add | Same mistake, same fix. Confirmed by owner. |
+| The server accepts an undo for 30 seconds; the button shows 10 | Allows for a slow connection without letting old entries be silently removed. |
+| `family.time_zone` column added (not in the spec's data model) | "Today" must mean today where the family lives. Guessed from the device at setup, Toronto as fallback. |
+| One family per account in version 1 | Keeps sign-in and access rules simple. Enforced in the database. |
+| An item can be completed once | Prevents double taps creating two entries. Enforced by a unique index. |
+| Only the person who recorded a completion can remove it | Matches the spec's edit rule and keeps the record factual. |
+| Quick-add saves when you tap the child | Keeps it to three taps: open, what, which child. An optional note can be added before tapping the child. |
+| Family data is never cached on the server | Privacy, and the Today screen must always be current. |
+| Database changes are applied by a GitHub Action, not by hand | Follows the "migrations only" rule, and this build workspace cannot reach Supabase directly. |
+| Magic link uses the `token_hash` email template | The default link only works in the same browser that asked for it; phones often open email links in a different one. |
+| PGlite (Postgres in the test process) for database tests | The row-level security test runs anywhere with `npm test`, with no database to install. |
+| Dates handled with the built-in `Intl` API, no date library | Fewer dependencies; covered by tests including daylight-saving changes. |
+
+### New dependencies
+
+- `@supabase/supabase-js`, `@supabase/ssr`: database and sign-in (stack choice).
+- `server-only`: stops database code from being sent to the browser by mistake.
+- `vitest`: tests (stack choice).
+- `@electric-sql/pglite`: in-process Postgres so the security tests run without installing a database.
+- `supabase` (CLI): create migrations and run a local Supabase.
+
+### Known limits
+
+- Supabase's built-in email sender allows only a few sign-in emails per hour. Fine for one tester; set up a custom email sender (for example Resend) before inviting the five test parents.
+- There is no screen yet to rename children or add the other parent after setup. Planned with the calendar in milestone 2 unless the owner wants it sooner.
