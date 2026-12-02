@@ -14,6 +14,7 @@ Status: built and checked locally; waiting for the owner to connect Supabase and
 - First-run setup (`/setup`): your name, children, optional placeholder for the other parent. Time zone taken from the device.
 - Today (`/today`): today's items in time order, one-tap "Mark done", 10-second undo, "Did something else" quick-add in three taps, "Also done today", next three upcoming items, empty, loading and error states.
 - Add item (`/items/new`): one-off item for any date.
+- Local preview: `npm run local:start`, `npm run local:env`, `npm run dev` runs the whole app on your computer with a private copy of Supabase. No accounts needed.
 - GitHub Actions: checks on every push; "Apply database migrations" on demand and on main.
 
 ### Next

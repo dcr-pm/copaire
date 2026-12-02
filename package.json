@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "local:start": "supabase start -x imgproxy,vector,logflare,edge-runtime,realtime,storage-api,supavisor",
+    "local:env": "node scripts/local-env.mjs",
+    "local:stop": "supabase stop"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

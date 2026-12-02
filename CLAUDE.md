@@ -87,7 +87,7 @@ Run these in a terminal, in the project folder.
 - Test: `npm test`
 - Create a migration: `npx supabase migration new short_name` (then edit the new file in `supabase/migrations`)
 - Apply migrations: push to `main`, or GitHub > Actions > "Apply database migrations" > Run workflow
-- Local Supabase (optional, needs Docker): `npx supabase start`, then `npx supabase stop` when done
+- Local preview (needs Docker Desktop): `npm run local:start`, then `npm run local:env`, then `npm run dev`. Sign-in emails appear at http://127.0.0.1:54324. Stop with `npm run local:stop`.
 
 ## Definition of done
 
