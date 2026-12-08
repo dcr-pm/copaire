@@ -40,6 +40,7 @@ Status: built and checked locally; waiting for the owner to connect Supabase and
 | Database changes are applied by a GitHub Action, not by hand | Follows the "migrations only" rule, and this build workspace cannot reach Supabase directly. |
 | Magic link uses the `token_hash` email template | The default link only works in the same browser that asked for it; phones often open email links in a different one. |
 | PGlite (Postgres in the test process) for database tests | The row-level security test runs anywhere with `npm test`, with no database to install. |
+| Expo is the chosen route if we later build a native phone app | Same language as this project, no Android Studio or Xcode needed, and the Supabase backend carries over. Not in version 1: the web beta comes first. |
 | Dates handled with the built-in `Intl` API, no date library | Fewer dependencies; covered by tests including daylight-saving changes. |
 
 ### New dependencies
