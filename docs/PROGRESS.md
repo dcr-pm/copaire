@@ -29,7 +29,7 @@ Online setup, where we stopped on 2026-12-10:
 - [ ] Vercel: delete the duplicate project `copaire-s9x2`; keep `copaire`.
 - [ ] Supabase: Authentication > URL Configuration (Site URL and redirect URLs) and the Magic link and Confirm signup email templates.
 - [ ] Owner sends the Vercel address; Claude tests the live site and sends the phone test script.
-- [ ] GitHub: switch the default branch to `main`.
+- [x] GitHub: default branch switched to `main`.
 - [ ] Before the five test parents: make the repo private and set up a custom email sender.
 - Then milestone 2, when the owner says so.
 
