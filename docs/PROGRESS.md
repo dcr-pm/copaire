@@ -25,8 +25,9 @@ Online setup, where we stopped on 2026-12-10:
 - [x] Supabase project created (Canada Central).
 - [x] GitHub secrets set: `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN` (legacy `sbp_` token, 30 days).
 - [x] "Apply database migrations" workflow green (run 7): all tables and security rules are in Supabase.
-- [ ] Vercel: confirm `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then redeploy.
-- [ ] Vercel: delete the duplicate project `copaire-s9x2`; keep `copaire`.
+- [x] Vercel: Supabase URL and key set (key saved as `NEXT_PUBLIC_SUPABASE_ANON_KEY`, which the app accepts). Live address: https://copaire-s9x2.vercel.app
+- [x] Vercel: production branch set to `claude/jolly-thompson-x9x2yh` until milestone 1 merges into `main`.
+- [ ] Vercel: delete the duplicate project `copaire`; keep `copaire-s9x2` (it has the settings).
 - [ ] Supabase: Authentication > URL Configuration (Site URL and redirect URLs) and the Magic link and Confirm signup email templates.
 - [ ] Owner sends the Vercel address; Claude tests the live site and sends the phone test script.
 - [x] GitHub: default branch switched to `main`.
