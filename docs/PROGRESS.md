@@ -61,6 +61,7 @@ Online setup, where we stopped on 2026-12-10:
 | "Try it without email" guest sign-in, behind `ALLOW_GUEST_SIGN_IN` | Owner asked for easier testing. Uses Supabase guest (anonymous) accounts, so the family privacy rules still apply. Switch off before real families use the app. |
 | Dates handled with the built-in `Intl` API, no date library | Fewer dependencies; covered by tests including daylight-saving changes. |
 | Gamification direction: "same team" plus personal goals (design only, not built yet) | Owner chose it on 2026-12-10 from three options. Works when one parent is not interested, and keeps the rule against ranking parents. No leaderboard. Design canvas: https://claude.ai/artifact/HVQVCUdJPoxxngbokwi5og |
+| Care time timer: optional and private (design only, not built yet) | Owner chose it on 2026-12-10. Each parent sees only their own total; every session is a factual entry in the effort log (who, which kids, start and end from the server) and is included in the log download. No side-by-side totals. |
 
 ### New dependencies
 
