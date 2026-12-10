@@ -12,3 +12,11 @@ export class SupabaseNotConfiguredError extends Error {
     super("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
   }
 }
+
+/**
+ * Testing aid: lets people try the app without an email, using a Supabase guest
+ * (anonymous) account. Off unless ALLOW_GUEST_SIGN_IN is "true". Turn off before real families use it.
+ */
+export function guestSignInEnabled(): boolean {
+  return process.env.ALLOW_GUEST_SIGN_IN === "true";
+}

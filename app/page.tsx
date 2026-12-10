@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GuestSignIn } from "@/components/guest-sign-in";
+import { guestSignInEnabled } from "@/lib/supabase/env";
 
 export default function Home() {
   return (
@@ -16,6 +18,7 @@ export default function Home() {
       >
         Get started
       </Link>
+      {guestSignInEnabled() ? <GuestSignIn /> : null}
       <p className="text-sm text-muted">Works on its own. The other parent can join later, or never.</p>
     </main>
   );

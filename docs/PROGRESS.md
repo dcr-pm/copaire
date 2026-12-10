@@ -33,6 +33,7 @@ Online setup, where we stopped on 2026-12-10:
 - [x] Live site checked; owner signed up and signed in.
 - [ ] Owner runs the five-minute phone test.
 - [x] GitHub: default branch switched to `main`.
+- [ ] Before real families: switch off guest sign-in (`ALLOW_GUEST_SIGN_IN`).
 - [ ] Before the five test parents: make the repo private and set up a custom email sender.
 - Then milestone 2, when the owner says so.
 
@@ -57,6 +58,7 @@ Online setup, where we stopped on 2026-12-10:
 | Expo is the chosen route if we later build a native phone app | Same language as this project, no Android Studio or Xcode needed, and the Supabase backend carries over. Not in version 1: the web beta comes first. |
 | Migration workflow uses `--remote` and pins Supabase CLI 3.5.0 | Newer CLI versions default to a local database; pinning stops surprise breakage. |
 | Migration workflow strips pasted spaces and checks the token starts with `sbp_` | Pasting mistakes were the main setup problem; the check names the fix in plain words. |
+| "Try it without email" guest sign-in, behind `ALLOW_GUEST_SIGN_IN` | Owner asked for easier testing. Uses Supabase guest (anonymous) accounts, so the family privacy rules still apply. Switch off before real families use the app. |
 | Dates handled with the built-in `Intl` API, no date library | Fewer dependencies; covered by tests including daylight-saving changes. |
 
 ### New dependencies

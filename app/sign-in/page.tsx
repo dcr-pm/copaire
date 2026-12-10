@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { GuestSignIn } from "@/components/guest-sign-in";
+import { guestSignInEnabled } from "@/lib/supabase/env";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in · Copaire" };
@@ -14,6 +16,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       <Suspense fallback={<SignInForm linkError={false} />}>
         <SignInWithParams searchParams={searchParams} />
       </Suspense>
+      {guestSignInEnabled() ? <GuestSignIn /> : null}
     </main>
   );
 }
