@@ -2,7 +2,7 @@
 
 ## Milestone 1: Foundation and Today
 
-Status: live at https://copaire-s9x2.vercel.app. Owner signed up and signed in on 2026-12-10. Waiting for the owner's phone test before the pull request.
+Status: done. Live at https://copaire-s9x2.vercel.app. Owner signed up, signed in and accepted milestone 1 on 2026-12-10, keeping sign-in as it is (guest sign-in left off). Merged into `main`.
 
 ### Done
 
@@ -26,16 +26,16 @@ Online setup, where we stopped on 2026-12-10:
 - [x] GitHub secrets set: `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN` (legacy `sbp_` token, 30 days).
 - [x] "Apply database migrations" workflow green (run 7): all tables and security rules are in Supabase.
 - [x] Vercel: Supabase URL and key set (key saved as `NEXT_PUBLIC_SUPABASE_ANON_KEY`, which the app accepts). Live address: https://copaire-s9x2.vercel.app
-- [x] Vercel: production branch set to `claude/jolly-thompson-x9x2yh` until milestone 1 merges into `main`.
+- [ ] Vercel: set the production branch back to `main` now that milestone 1 is merged (owner, in Vercel settings).
 - [ ] Vercel: delete the duplicate project `copaire`; keep `copaire-s9x2` (it has the settings).
 - [x] Supabase: Site URL and redirect URLs set.
 - [ ] Supabase email templates: locked on the free built-in sender. Default links work when opened in the same browser. Unlocks with a custom email sender (below).
 - [x] Live site checked; owner signed up and signed in.
-- [ ] Owner runs the five-minute phone test.
+- [x] Owner accepted milestone 1 (2026-12-10).
 - [x] GitHub: default branch switched to `main`.
 - [ ] Before real families: switch off guest sign-in (`ALLOW_GUEST_SIGN_IN`).
 - [ ] Before the five test parents: make the repo private and set up a custom email sender.
-- Then milestone 2, when the owner says so.
+- Next: design refresh of the existing screens, then milestone 2 in the new style (owner approved 2026-12-10).
 
 ### Decisions
 
