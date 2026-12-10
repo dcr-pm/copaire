@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { parseEmail, parseItem, parseQuickAdd, parseSetup } from "./validation";
+
+describe("parseEmail", () => {
+  it("accepts and normalises an address", () => {
+    expect(parseEmail("  Ana@Example.com ")).toEqual({ ok: true, value: "ana@example.com" });
+  });
+  it("rejects a non-address", () => {
+    expect(parseEmail("ana").ok).toBe(false);
+  });
+});
+
+describe("parseSetup", () => {
+  const base = { timeZone: "America/Vancouver", displayName: " Ana ", children: ["Mia", " ", "Leo "], otherParentName: "" };
+  it("cleans names and drops empty children", () => {
+    expect(parseSetup(base)).toEqual({
+      ok: true,
+      value: { timeZone: "America/Vancouver", displayName: "Ana", children: ["Mia", "Leo"], otherParentName: null },
+    });
+  });
+  it("needs a name and a child", () => {
+    expect(parseSetup({ ...base, displayName: "" }).ok).toBe(false);
+    expect(parseSetup({ ...base, children: ["", " "] }).ok).toBe(false);
+  });
+  it("falls back to Toronto for an unknown time zone", () => {
+    const r = parseSetup({ ...base, timeZone: "Nowhere/Land" });
+    expect(r.ok && r.value.timeZone).toBe("America/Toronto");
+  });
+  it("keeps the optional other parent", () => {
+    const r = parseSetup({ ...base, otherParentName: "Sam" });
+    expect(r.ok && r.value.otherParentName).toBe("Sam");
+  });
+});
+
+describe("parseItem", () => {
+  const ctx = { timeZone: "America/Toronto", childIds: ["c1", "c2"], memberIds: ["m1", "m2"] };
+  const base = {
+    category: "pick_up",
+    title: "",
+    childIds: ["c1"],
+    date: "2026-12-01",
+    time: "15:30",
+    responsible: "m2",
+    note: "",
+  };
+  it("builds a UTC start time from local date and time", () => {
+    const r = parseItem(base, ctx);
+    expect(r.ok && r.value.startsAt.toISOString()).toBe("2026-12-01T20:30:00.000Z");
+    expect(r.ok && r.value.responsibleMemberId).toBe("m2");
+  });
+  it("allows unassigned", () => {
+    const r = parseItem({ ...base, responsible: "none" }, ctx);
+    expect(r.ok && r.value.responsibleMemberId).toBeNull();
+  });
+  it("rejects unknown categories, children and parents", () => {
+    expect(parseItem({ ...base, category: "chores" }, ctx).ok).toBe(false);
+    expect(parseItem({ ...base, childIds: ["other-family"] }, ctx).ok).toBe(false);
+    expect(parseItem({ ...base, childIds: [] }, ctx).ok).toBe(false);
+    expect(parseItem({ ...base, responsible: "stranger" }, ctx).ok).toBe(false);
+  });
+  it("needs a date and time", () => {
+    expect(parseItem({ ...base, time: "" }, ctx).ok).toBe(false);
+  });
+});
+
+describe("parseQuickAdd", () => {
+  it("needs a category and a child from the family", () => {
+    expect(parseQuickAdd({ category: "meal", childIds: ["c1"], note: "" }, { childIds: ["c1"] })).toEqual({
+      ok: true,
+      value: { category: "meal", childIds: ["c1"], note: null },
+    });
+    expect(parseQuickAdd({ category: "meal", childIds: [], note: "" }, { childIds: ["c1"] }).ok).toBe(false);
+    expect(parseQuickAdd({ category: "meal", childIds: ["x"], note: "" }, { childIds: ["c1"] }).ok).toBe(false);
+  });
+});

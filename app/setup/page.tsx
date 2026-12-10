@@ -1,0 +1,29 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getHousehold } from "@/lib/data/household";
+import { Skeleton } from "@/components/ui/skeleton";
+import { SetupForm } from "./setup-form";
+
+export const metadata: Metadata = { title: "Set up · Copaire" };
+
+export default function SetupPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-10">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold">Set up your family</h1>
+        <p className="text-muted">This takes about a minute. You can change it later.</p>
+      </div>
+      <Suspense fallback={<Skeleton rows={3} />}>
+        <SetupGate />
+      </Suspense>
+    </main>
+  );
+}
+
+async function SetupGate() {
+  const household = await getHousehold();
+  if (household === "signed-out") redirect("/sign-in");
+  if (household !== "no-family") redirect("/today");
+  return <SetupForm />;
+}

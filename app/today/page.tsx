@@ -1,0 +1,28 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getHousehold } from "@/lib/data/household";
+import { getTodayView } from "@/lib/data/today";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toScreenData } from "./screen-data";
+import { TodayScreen } from "./today-screen";
+
+export const metadata: Metadata = { title: "Today · Copaire" };
+
+export default function TodayPage({ searchParams }: PageProps<"/today">) {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
+      <Suspense fallback={<Skeleton rows={4} />}>
+        <TodayContent searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchParams">) {
+  const household = await getHousehold();
+  if (household === "signed-out") redirect("/sign-in");
+  if (household === "no-family") redirect("/setup");
+  const [view, params] = await Promise.all([getTodayView(household), searchParams]);
+  return <TodayScreen data={toScreenData(view)} justAdded={params.added === "1"} />;
+}

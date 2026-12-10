@@ -1,0 +1,50 @@
+name: Apply database migrations
+
+# Applies the files in supabase/migrations to the Supabase project.
+# Runs when changes land on main, or by hand from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          # Pinned: the version this project is tested with. Bump on purpose, not by surprise.
+          version: 3.5.0
+      - name: Check secrets are set
+        run: |
+          # Strip spaces and line breaks that can sneak in when pasting a secret.
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
+            value="${!name}"
+            if [ -z "$value" ]; then echo "::error::Missing GitHub secret $name"; exit 1; fi
+            if [ "$name" != SUPABASE_DB_PASSWORD ]; then value="$(printf '%s' "$value" | tr -d '[:space:]')"; fi
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+          token="$(printf '%s' "$SUPABASE_ACCESS_TOKEN" | tr -d '[:space:]')"
+          ref="$(printf '%s' "$SUPABASE_PROJECT_REF" | tr -d '[:space:]')"
+          # Safe hints only: the first 4 characters and lengths, never the values.
+          echo "Access token starts with '${token:0:4}' and is ${#token} characters long (expected 'sbp_' and 44)."
+          echo "Project ref is ${#ref} characters long (expected 20)."
+          case "$token" in
+            sbp_*) ;;
+            *) echo "::error::SUPABASE_ACCESS_TOKEN does not start with sbp_. Create a legacy token at supabase.com/dashboard/account/tokens and paste it into the GitHub secret."; exit 1 ;;
+          esac
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Show what will be applied
+        run: supabase migration list --remote --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply migrations
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
