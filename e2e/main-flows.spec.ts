@@ -26,7 +26,7 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.getByRole("link", { name: "Add item" }).first().click();
   await page.getByText("Pick-up", { exact: true }).click();
   await page.getByLabel("Name (optional)").fill("School pick-up");
-  await page.getByLabel("Time").fill("23:30");
+  await page.getByLabel("Time", { exact: true }).fill("23:30");
   await page.getByText("Every week", { exact: true }).click();
   await page.getByRole("button", { name: "Save item" }).click();
   await expect(page.getByText("Item added.")).toBeVisible();
@@ -49,7 +49,7 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   // Change this and future ones: a new time from here on.
   await page.getByRole("link", { name: "Edit" }).click();
   await page.getByText("This and future ones").click();
-  await page.getByLabel("Time").fill("22:15");
+  await page.getByLabel("Time", { exact: true }).fill("22:15");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
   // Skipped one keeps its skip; the week after moves to the new time.
