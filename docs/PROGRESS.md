@@ -2,7 +2,7 @@
 
 ## Milestone 1: Foundation and Today
 
-Status: built and checked. Online setup in progress (paused 2026-12-10).
+Status: live at https://copaire-s9x2.vercel.app. Owner signed up and signed in on 2026-12-10. Waiting for the owner's phone test before the pull request.
 
 ### Done
 
@@ -28,8 +28,10 @@ Online setup, where we stopped on 2026-12-10:
 - [x] Vercel: Supabase URL and key set (key saved as `NEXT_PUBLIC_SUPABASE_ANON_KEY`, which the app accepts). Live address: https://copaire-s9x2.vercel.app
 - [x] Vercel: production branch set to `claude/jolly-thompson-x9x2yh` until milestone 1 merges into `main`.
 - [ ] Vercel: delete the duplicate project `copaire`; keep `copaire-s9x2` (it has the settings).
-- [ ] Supabase: Authentication > URL Configuration (Site URL and redirect URLs) and the Magic link and Confirm signup email templates.
-- [ ] Owner sends the Vercel address; Claude tests the live site and sends the phone test script.
+- [x] Supabase: Site URL and redirect URLs set.
+- [ ] Supabase email templates: locked on the free built-in sender. Default links work when opened in the same browser. Unlocks with a custom email sender (below).
+- [x] Live site checked; owner signed up and signed in.
+- [ ] Owner runs the five-minute phone test.
 - [x] GitHub: default branch switched to `main`.
 - [ ] Before the five test parents: make the repo private and set up a custom email sender.
 - Then milestone 2, when the owner says so.
@@ -67,5 +69,6 @@ Online setup, where we stopped on 2026-12-10:
 
 ### Known limits
 
+- Sign-in links must be opened in the same browser that asked for them, until a custom email sender lets us switch to the `token_hash` template.
 - Supabase's built-in email sender allows only a few sign-in emails per hour. Fine for one tester; set up a custom email sender (for example Resend) before inviting the five test parents.
 - There is no screen yet to rename children or add the other parent after setup. Planned with the calendar in milestone 2 unless the owner wants it sooner.
