@@ -17,3 +17,29 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  browser-tests:
+    name: Browser tests (main flows on a phone-sized screen)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      # A private, throwaway Supabase inside the test machine. Never the real one.
+      - run: npm run local:start
+      - run: npm run local:env
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
