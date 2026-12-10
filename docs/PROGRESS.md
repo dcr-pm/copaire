@@ -2,7 +2,7 @@
 
 ## Milestone 1: Foundation and Today
 
-Status: built and checked locally; waiting for the owner to connect Supabase and Vercel and try it on a phone.
+Status: built and checked. Online setup in progress (paused 2026-12-10).
 
 ### Done
 
@@ -19,7 +19,18 @@ Status: built and checked locally; waiting for the owner to connect Supabase and
 
 ### Next
 
-- Owner: connect Supabase and Vercel, run the migration workflow, test on a phone.
+Online setup, where we stopped on 2026-12-10:
+
+- [x] Vercel connected to GitHub and deploying.
+- [x] Supabase project created (Canada Central).
+- [x] GitHub secrets set: `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN` (legacy `sbp_` token, 30 days).
+- [x] "Apply database migrations" workflow green (run 7): all tables and security rules are in Supabase.
+- [ ] Vercel: confirm `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then redeploy.
+- [ ] Vercel: delete the duplicate project `copaire-s9x2`; keep `copaire`.
+- [ ] Supabase: Authentication > URL Configuration (Site URL and redirect URLs) and the Magic link and Confirm signup email templates.
+- [ ] Owner sends the Vercel address; Claude tests the live site and sends the phone test script.
+- [ ] GitHub: switch the default branch to `main`.
+- [ ] Before the five test parents: make the repo private and set up a custom email sender.
 - Then milestone 2, when the owner says so.
 
 ### Decisions
@@ -41,6 +52,8 @@ Status: built and checked locally; waiting for the owner to connect Supabase and
 | Magic link uses the `token_hash` email template | The default link only works in the same browser that asked for it; phones often open email links in a different one. |
 | PGlite (Postgres in the test process) for database tests | The row-level security test runs anywhere with `npm test`, with no database to install. |
 | Expo is the chosen route if we later build a native phone app | Same language as this project, no Android Studio or Xcode needed, and the Supabase backend carries over. Not in version 1: the web beta comes first. |
+| Migration workflow uses `--remote` and pins Supabase CLI 3.5.0 | Newer CLI versions default to a local database; pinning stops surprise breakage. |
+| Migration workflow strips pasted spaces and checks the token starts with `sbp_` | Pasting mistakes were the main setup problem; the check names the fix in plain words. |
 | Dates handled with the built-in `Intl` API, no date library | Fewer dependencies; covered by tests including daylight-saving changes. |
 
 ### New dependencies
