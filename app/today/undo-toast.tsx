@@ -45,7 +45,7 @@ export function UndoToast({
   return (
     <div
       role="status"
-      className="animate-[toast-in_200ms_ease-out] flex items-center justify-between gap-3 rounded-2xl bg-foreground px-4 py-3 text-background shadow-lg"
+      className="toast-in flex items-center justify-between gap-3 rounded-2xl bg-foreground py-2 pr-2 pl-4 text-background shadow-lg"
     >
       <span className="flex items-center gap-2 font-medium">
         <CheckIcon />
@@ -55,7 +55,7 @@ export function UndoToast({
         type="button"
         onClick={undo}
         disabled={pending}
-        className="min-h-11 shrink-0 rounded-xl px-3 font-semibold underline underline-offset-4"
+        className="min-h-11 shrink-0 rounded-xl bg-sun px-4 font-extrabold text-[#1e2233]"
       >
         {pending ? "Undoing…" : `Undo (${secondsLeft})`}
       </button>

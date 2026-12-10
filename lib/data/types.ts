@@ -18,16 +18,25 @@ export type CompletionSummary = {
   mine: boolean;
 };
 
-export type TodayItem = {
+/** One planned occurrence, ready for a screen: from a one-off item or a repeating series. */
+export type Occurrence = {
+  /** Occurrence key (see lib/occurrences). Pass it back to actions. */
   id: string;
+  /** Local date this occurrence stands for. */
+  date: string;
   category: CategoryKey;
   title: string | null;
   startsAt: Date;
   children: Child[];
   responsible: Member | null;
   note: string | null;
+  status: "planned" | "skipped";
+  /** "Every Monday and Wednesday" when it repeats. */
+  repeats: string | null;
   completion: CompletionSummary | null;
 };
+
+export type TodayItem = Occurrence;
 
 export type QuickAddEntry = {
   id: string;

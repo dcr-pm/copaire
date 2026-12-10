@@ -1,5 +1,81 @@
 # Progress
 
+## Milestone 2: Calendar, log and recap
+
+Status: built on branch `claude/project-thread-p9isg7` (on top of the design refresh), checks pass locally, not pushed yet. Waiting for the owner's go-ahead to push, open a pull request, and apply the new database migration.
+
+### Done
+
+- Database migration `supabase/migrations/20261210000000_milestone2_calendar.sql`. Additive only, so the live milestone 1 app keeps working once it is applied.
+  - Repeating items: a "series" is an item with a weekly rule (`FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=...`). Occurrences are worked out when a screen is drawn; a row is stored only when one is done, skipped, removed or changed.
+  - `item.status`: planned, skipped or removed. `item.series_id` and `item.occurrence_date` for stored occurrences.
+  - Security: an occurrence can only point at a series in its own family (tested).
+  - A log entry is only marked "edited" when someone changes what, for whom, or the note.
+- Calendar (`/calendar`): week view by default and a month view, add items on any day, items show planned, done (who and when) or skipped.
+- Items (`/items/[key]`): mark done, skip, mark as planned again, change, remove. Repeating items ask "This one" or "This and future ones" when changed or removed. Done entries always stay in the log.
+- Add item: "Just once" or "Every week" on chosen days, with an optional last date.
+- Effort log (`/log`): newest first, grouped by day; filters for who, child, what, and dates (this week, last week, this month, last month, or picked dates). Your own entries can be edited or removed; the time never changes and edits show "edited". Download CSV, or open a print view to save as PDF.
+- Weekly recap (`/recap`): your week's total, by category, highlights, a streak of weeks with something done, milestones at 10, 50, 100, 250 and 500, a Family week tab (plain list, no totals), and "Share recap" (print or save view).
+- Family (`/family`): rename children, add a child, rename yourself, add or rename the other parent's placeholder. Sign out moved here as well as Today.
+- Bottom navigation on every signed-in screen: Today, Calendar, Log, Recap, Family.
+- Today now includes repeating items and shows skipped ones.
+- Tests: weekly rules, occurrence expansion (including daylight saving), log filters and CSV, streaks, milestones and recap wording, plus database tests for the new rules. 76 tests pass.
+- Playwright browser tests for the main flows on a 380px screen (`e2e/`). They run in GitHub Actions against a throwaway local Supabase ("Browser tests" job). They could not run in the build workspace because it cannot download the Supabase containers, so their first real run is on GitHub.
+
+### How to check it
+
+1. Open the preview link for the branch on a phone.
+2. Calendar > Add item: a pick-up, "Every week", tick two days, save. It shows on those days in the week view, with a repeat mark.
+3. Today: tap "Mark done". Calendar shows "Done by you".
+4. Open next week's one: "Skip this one", then "Edit" > "This and future ones" > change the time. Later weeks move; this one stays skipped.
+5. Log > "Last month" > "Print or save PDF": a one-page list in three taps.
+6. Recap: your total, highlights and streak; "Family week" lists everyone's items with no totals.
+
+### Next
+
+- Owner: say go to push, open the pull request, and run "Apply database migrations" for this branch (the preview uses the live database, so the preview needs the migration).
+- After milestone 2 is accepted: personal goals and the care time timer (add to SPEC.md first), then milestone 3.
+
+### Decisions
+
+| Decision | Why |
+| --- | --- |
+| Family week tab is on by default | Owner chose it on 2026-12-10. It is a plain list of facts already in the log. Answers the spec's open question. |
+| Weeks start on Monday | Matches a school week. Used by the calendar, the recap and the streak. |
+| Share recap is a print view, not an image | No new library needed; it can be saved as a PDF or screenshotted. |
+| Repeating items are worked out from a rule, and stored only when something happens to one | No background job to create future rows, and "this and future" is a simple split of the series. |
+| Changing "this and future ones" ends the old series the day before and starts a new one | Past occurrences, and anything done or skipped, stay exactly as they were. |
+| Removing an item never removes log entries | The record stays factual; the entry just loses its link to the plan. |
+| A done item can't be skipped, and a done one-off can't start repeating | Avoids a record that contradicts the plan. Remove the log entry first, or add a new repeating item. |
+| The log shows your own entries first; "Everyone" is one tap away | Makes "what I did last month" three taps (Log, Last month, Print), as the spec asks. |
+| The streak counts the current week once something is done, and never drops mid-week | No guilt: it only resets quietly after a whole week with nothing done. |
+| CSV cells that start with = + - or @ get a leading apostrophe | Stops spreadsheet apps running a note as a formula. |
+| The recap and log count only facts: no percentages or side-by-side totals | Product rule: never rank parents. A test checks the recap wording. |
+
+### New dependencies
+
+- `@playwright/test` (dev only): browser tests for the main flows, as CLAUDE.md asks from milestone 2.
+
+## Design refresh, step 1: the new look on existing screens
+
+Status: built on branch `claude/design-refresh`, waiting for the owner to try the preview. Design canvas: https://claude.ai/artifact/HVQVCUdJPoxxngbokwi5og
+
+### Done
+
+- New colours (cool paper background, teal accent, sunny yellow) with a matching dark mode, all as tokens in `app/globals.css`.
+- Fonts: Fredoka for headings, Nunito for text, loaded with Next's built-in font loader and served from our own site.
+- Pip, the family helper (`components/pip.tsx`): on the start page, sign-in, setup and Today. Pip hops once when something is marked done or logged, and looks happy when the day is done.
+- Family garden on Today (`components/garden.tsx`): one flower for each thing done today, by anyone. No database change; it counts today's done items.
+- Today restyled to match the design: time tiles, compact "Mark done", tick when done, yellow Undo button, dashed "Did something else".
+- Buttons, fields, choice chips and notices restyled in `components/ui`.
+- All motion is switched off when the phone asks for reduced motion.
+
+### Next
+
+- Owner tries the preview on a phone.
+- Then milestone 2 (repeating items, calendar, effort log, recap) in the new style.
+- Then personal goals and the care time timer, after adding them to `SPEC.md`.
+
 ## Milestone 1: Foundation and Today
 
 Status: done. Live at https://copaire-s9x2.vercel.app. Owner signed up, signed in and accepted milestone 1 on 2026-12-10, keeping sign-in as it is (guest sign-in left off). Merged into `main`.
@@ -75,4 +151,4 @@ Online setup, where we stopped on 2026-12-10:
 
 - Sign-in links must be opened in the same browser that asked for them, until a custom email sender lets us switch to the `token_hash` template.
 - Supabase's built-in email sender allows only a few sign-in emails per hour. Fine for one tester; set up a custom email sender (for example Resend) before inviting the five test parents.
-- There is no screen yet to rename children or add the other parent after setup. Planned with the calendar in milestone 2 unless the owner wants it sooner.
+- Renaming children and adding the other parent after setup: done in milestone 2 (`/family`).

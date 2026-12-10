@@ -11,7 +11,8 @@
     "test": "vitest run",
     "local:start": "supabase start -x imgproxy,vector,logflare,edge-runtime,realtime,storage-api,supavisor",
     "local:env": "node scripts/local-env.mjs",
-    "local:stop": "supabase stop"
+    "local:stop": "supabase stop",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",

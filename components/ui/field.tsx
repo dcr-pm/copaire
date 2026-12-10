@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 
 export const inputClass =
-  "w-full min-h-12 rounded-xl border border-border bg-surface px-4 text-base text-foreground placeholder:text-muted focus:outline-2 focus:outline-accent";
+  "w-full min-h-12 rounded-2xl border-2 border-border bg-surface px-4 text-base text-foreground placeholder:text-muted focus:outline-2 focus:outline-accent";
 
 export function Field({
   label,
@@ -14,7 +14,7 @@ export function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="font-medium">{label}</span>
+      <span className="font-bold">{label}</span>
       {children}
       {hint ? <span className="text-sm text-muted">{hint}</span> : null}
     </label>

@@ -3,7 +3,8 @@
  * and return either clean data or a message to show the person.
  */
 import { isCategory, type CategoryKey } from "./categories";
-import { isValidTimeZone, zonedToUtc } from "./time";
+import { isWeekday, type Rule, type Weekday } from "./recurrence";
+import { isLocalDate, isValidTimeZone, localDate, zonedToUtc } from "./time";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -72,6 +73,7 @@ export type ItemInput = {
   startsAt: Date;
   responsibleMemberId: string | null;
   note: string | null;
+  rule: Rule | null;
 };
 
 export function parseItem(
@@ -83,6 +85,9 @@ export function parseItem(
     time: unknown;
     responsible: unknown;
     note: unknown;
+    /** Weekday codes ticked under "Repeat". Empty or missing for a one-off item. */
+    repeatDays?: unknown[];
+    repeatUntil?: unknown;
   },
   ctx: { timeZone: string; childIds: string[]; memberIds: string[] },
 ): Result<ItemInput> {
@@ -115,6 +120,17 @@ export function parseItem(
   const note = typeof raw.note === "string" ? raw.note.trim() : "";
   if (note.length > MAX_NOTE) return { ok: false, error: `Keep the note under ${MAX_NOTE} characters.` };
 
+  const days = (raw.repeatDays ?? []).filter(isWeekday) as Weekday[];
+  let rule: Rule | null = null;
+  if (days.length > 0) {
+    const until = clean(raw.repeatUntil);
+    if (until && !isLocalDate(until)) return { ok: false, error: "Choose a real date for the last repeat, or leave it empty." };
+    if (until && until < localDate(startsAt, ctx.timeZone)) {
+      return { ok: false, error: "The last repeat can't be before the first one. Change one of the dates." };
+    }
+    rule = { days, until: until || null };
+  }
+
   return {
     ok: true,
     value: {
@@ -124,6 +140,7 @@ export function parseItem(
       startsAt,
       responsibleMemberId,
       note: note || null,
+      rule,
     },
   };
 }
@@ -141,4 +158,17 @@ export function parseQuickAdd(
   const note = typeof raw.note === "string" ? raw.note.trim() : "";
   if (note.length > MAX_NOTE) return { ok: false, error: `Keep the note under ${MAX_NOTE} characters.` };
   return { ok: true, value: { category: raw.category, childIds, note: note || null } };
+}
+
+/** "This one" or "This and future ones". Anything else means this one, the safer choice. */
+export function parseScope(raw: unknown): "one" | "future" {
+  return raw === "future" ? "future" : "one";
+}
+
+export function parseName(raw: unknown, what: "child" | "parent"): Result<string> {
+  const name = clean(raw);
+  const max = what === "child" ? MAX_NAME : MAX_DISPLAY;
+  if (!name) return { ok: false, error: what === "child" ? "Add a first name or nickname." : "Add a name." };
+  if (name.length > max) return { ok: false, error: `Keep the name under ${max} characters.` };
+  return { ok: true, value: name };
 }

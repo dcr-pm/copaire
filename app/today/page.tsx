@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
 import { getTodayView } from "@/lib/data/today";
+import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toScreenData } from "./screen-data";
 import { TodayScreen } from "./today-screen";
@@ -11,11 +12,14 @@ export const metadata: Metadata = { title: "Today · Copaire" };
 
 export default function TodayPage({ searchParams }: PageProps<"/today">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-32">
-      <Suspense fallback={<Skeleton rows={4} />}>
-        <TodayContent searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-48">
+        <Suspense fallback={<Skeleton rows={4} />}>
+          <TodayContent searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <AppNav current="today" />
+    </>
   );
 }
 

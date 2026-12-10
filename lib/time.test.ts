@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  addMonths,
+  daysBetween,
+  formatWeekRange,
+  isLocalDate,
+  startOfMonth,
+  startOfWeek,
   dayBounds,
   formatDayLabel,
   formatTime,
@@ -74,5 +80,29 @@ describe("labels", () => {
   it("validates time zones", () => {
     expect(isValidTimeZone(TO)).toBe(true);
     expect(isValidTimeZone("Mars/Base")).toBe(false);
+  });
+});
+
+describe("calendar dates", () => {
+  it("finds the Monday and the month", () => {
+    expect(startOfWeek("2026-12-10")).toBe("2026-12-07");
+    expect(startOfWeek("2026-12-07")).toBe("2026-12-07");
+    expect(startOfWeek("2026-12-13")).toBe("2026-12-07");
+    expect(startOfWeek("2027-01-01")).toBe("2026-12-28");
+    expect(startOfMonth("2026-12-10")).toBe("2026-12-01");
+    expect(addMonths("2026-12-10", 1)).toBe("2027-01-01");
+    expect(addMonths("2026-01-31", -1)).toBe("2025-12-01");
+    expect(daysBetween("2026-12-01", "2027-01-01")).toBe(31);
+  });
+  it("checks dates", () => {
+    expect(isLocalDate("2024-02-29")).toBe(true);
+    expect(isLocalDate("2026-02-29")).toBe(false);
+    expect(isLocalDate("2026-1-01")).toBe(false);
+    expect(isLocalDate(null)).toBe(false);
+  });
+  it("labels a week", () => {
+    expect(formatWeekRange("2026-12-07")).toBe("Dec 7 to 13, 2026");
+    expect(formatWeekRange("2026-11-30")).toBe("Nov 30 to Dec 6, 2026");
+    expect(formatWeekRange("2026-12-28")).toBe("Dec 28, 2026 to Jan 3, 2027");
   });
 });
