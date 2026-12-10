@@ -26,9 +26,22 @@ jobs:
           version: latest
       - name: Check secrets are set
         run: |
+          # Strip spaces and line breaks that can sneak in when pasting a secret.
           for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
-            if [ -z "${!name}" ]; then echo "::error::Missing GitHub secret $name"; exit 1; fi
+            value="${!name}"
+            if [ -z "$value" ]; then echo "::error::Missing GitHub secret $name"; exit 1; fi
+            if [ "$name" != SUPABASE_DB_PASSWORD ]; then value="$(printf '%s' "$value" | tr -d '[:space:]')"; fi
+            echo "$name=$value" >> "$GITHUB_ENV"
           done
+          token="$(printf '%s' "$SUPABASE_ACCESS_TOKEN" | tr -d '[:space:]')"
+          ref="$(printf '%s' "$SUPABASE_PROJECT_REF" | tr -d '[:space:]')"
+          # Safe hints only: the first 4 characters and lengths, never the values.
+          echo "Access token starts with '${token:0:4}' and is ${#token} characters long (expected 'sbp_' and 44)."
+          echo "Project ref is ${#ref} characters long (expected 20)."
+          case "$token" in
+            sbp_*) ;;
+            *) echo "::error::SUPABASE_ACCESS_TOKEN does not start with sbp_. Create a legacy token at supabase.com/dashboard/account/tokens and paste it into the GitHub secret."; exit 1 ;;
+          esac
       - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Show what will be applied
         run: supabase migration list
