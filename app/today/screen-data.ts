@@ -11,6 +11,8 @@ export type ScreenItem = {
   children: string;
   responsible: string;
   note: string | null;
+  skipped: boolean;
+  repeats: string | null;
   done: { by: string; at: string } | null;
 };
 
@@ -42,6 +44,8 @@ export function toScreenData(view: TodayView): ScreenData {
     children: names(i.children),
     responsible: who(i.responsible, "Unassigned"),
     note: i.note,
+    skipped: i.status === "skipped" && !i.completion,
+    repeats: i.repeats,
     done: i.completion
       ? { by: who(i.completion.doneBy, "Someone"), at: formatTime(i.completion.doneAt, tz) }
       : null,

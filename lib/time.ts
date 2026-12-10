@@ -114,3 +114,64 @@ export function formatDayLabel(date: Date, now: Date, timeZone: string): string 
   if (day === addDays(today, 1)) return "Tomorrow";
   return new Intl.DateTimeFormat(LOCALE, { timeZone, weekday: "short", month: "short", day: "numeric" }).format(date);
 }
+
+// ---------------------------------------------------------------- calendar dates
+// These work on local calendar dates ("YYYY-MM-DD") and need no time zone.
+
+/** Monday-first day of the week, 0 for Monday to 6 for Sunday. */
+export function weekdayIndex(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+}
+
+/** The Monday on or before `date`. Weeks start on Monday. */
+export function startOfWeek(date: string): string {
+  return addDays(date, -weekdayIndex(date));
+}
+
+/** The first day of the month containing `date`. */
+export function startOfMonth(date: string): string {
+  return `${date.slice(0, 7)}-01`;
+}
+
+/** The first day of the month `months` away from the month containing `date`. */
+export function addMonths(date: string, months: number): string {
+  const [y, m] = date.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + months, 1));
+  return t.toISOString().slice(0, 10);
+}
+
+/** Whole days from `a` to `b`. */
+export function daysBetween(a: string, b: string): number {
+  const toUtc = (s: string) => {
+    const [y, m, d] = s.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((toUtc(b) - toUtc(a)) / 86_400_000);
+}
+
+/** True for a real "YYYY-MM-DD" date. */
+export function isLocalDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+
+/** Formats a local date, for example { weekday: "short", day: "numeric" } gives "Mon 8". */
+export function formatLocalDate(date: string, options: Intl.DateTimeFormatOptions): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+}
+
+/** "Dec 8 to 14, 2026" or "Dec 29, 2026 to Jan 4, 2027". */
+export function formatWeekRange(monday: string): string {
+  const sunday = addDays(monday, 6);
+  const sameYear = monday.slice(0, 4) === sunday.slice(0, 4);
+  const sameMonth = sameYear && monday.slice(5, 7) === sunday.slice(5, 7);
+  const start = formatLocalDate(monday, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+  const end = sameMonth
+    ? `${Number(sunday.slice(8))}, ${sunday.slice(0, 4)}`
+    : formatLocalDate(sunday, { month: "short", day: "numeric", year: "numeric" });
+  return `${start} to ${end}`;
+}

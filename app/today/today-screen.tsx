@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { markDoneAction } from "@/app/actions/today";
 import { signOut } from "@/app/actions/auth";
 import { Button, buttonClass } from "@/components/ui/button";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { Garden } from "@/components/garden";
 import { Pip } from "@/components/pip";
@@ -30,8 +30,8 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
     setHopKey((k) => k + 1);
   }, []);
 
-  const left = data.items.filter((i) => !i.done).length;
-  const doneCount = data.items.length - left + data.alsoDone.length;
+  const left = data.items.filter((i) => !i.done && !i.skipped).length;
+  const doneCount = data.items.filter((i) => i.done).length + data.alsoDone.length;
   const headline =
     data.items.length === 0
       ? "A quiet day so far"
@@ -52,7 +52,7 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         </Link>
       </header>
 
-      <Garden done={doneCount} total={data.items.length + data.alsoDone.length} />
+      <Garden done={doneCount} total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length} />
 
       {justAdded ? <Notice>Item added.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -111,9 +111,13 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         ) : (
           <ul className="flex flex-col divide-y divide-border rounded-3xl bg-surface">
             {data.upcoming.map((item) => (
-              <li key={item.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
+              <li key={item.id}>
+                <Link href={`/items/${item.id}`} className="flex items-baseline justify-between gap-3 px-4 py-3">
                 <span className="flex flex-col">
-                  <span className="font-bold">{item.what}</span>
+                  <span className="font-bold">
+                    {item.what}
+                    {item.repeats ? <RepeatIcon className="ml-1.5 inline h-3.5 w-3.5 text-muted" /> : null}
+                  </span>
                   <span className="text-sm text-muted">
                     {item.children} · {item.responsible}
                   </span>
@@ -123,6 +127,7 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
                   <br />
                   {item.time}
                 </span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -136,7 +141,7 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         </Button>
       </form>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 bg-gradient-to-t from-background via-background to-transparent px-5 pt-6 pb-3">
         <div className="mx-auto max-w-md">
           {toast ? (
             <UndoToast toast={toast} onClose={() => setToast(null)} onError={setError} />
@@ -186,7 +191,7 @@ function ItemCard({
     });
 
   return (
-    <article className={`flex items-center gap-3 rounded-3xl p-3 ${item.done ? "bg-surface/70" : "bg-surface"}`}>
+    <article className={`flex items-center gap-3 rounded-3xl p-3 ${item.done || item.skipped ? "bg-surface/70" : "bg-surface"}`}>
       <div
         className={`flex h-12 w-[4.5rem] shrink-0 items-center justify-center whitespace-nowrap rounded-2xl font-display text-sm font-semibold ${
           item.done ? "bg-accent-soft" : "bg-sun-soft"
@@ -195,7 +200,17 @@ function ItemCard({
         {item.time}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="truncate text-base">{item.what}</h3>
+        <h3 className="truncate text-base">
+          <Link href={`/items/${item.id}`} className="underline-offset-4 hover:underline">
+            {item.what}
+          </Link>
+          {item.repeats ? (
+            <span title={item.repeats}>
+              <RepeatIcon className="ml-1.5 inline h-3.5 w-3.5 text-muted" />
+              <span className="sr-only">, repeats {item.repeats.toLowerCase()}</span>
+            </span>
+          ) : null}
+        </h3>
         <span className="text-sm text-muted">
           {[item.children, item.responsible].filter(Boolean).join(" · ")}
         </span>
@@ -206,7 +221,9 @@ function ItemCard({
           </span>
         ) : null}
       </div>
-      {item.done ? (
+      {item.skipped ? (
+        <span className="shrink-0 rounded-full bg-border/60 px-3 py-1.5 text-sm font-bold text-muted">Skipped</span>
+      ) : item.done ? (
         <span className="flower-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
           <CheckIcon />
           <span className="sr-only">Done</span>

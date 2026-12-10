@@ -75,3 +75,47 @@ export async function createFamily(input: NewFamily): Promise<void> {
     throw new Error("Could not create family");
   }
 }
+
+// ---------------------------------------------------------------- family settings
+
+async function db() {
+  const session = await getSession();
+  if (!session) throw new UserFacingError("Your session has ended. Sign in again to continue.");
+  return session.supabase;
+}
+
+export async function renameChild(household: Household, childId: string, name: string): Promise<void> {
+  const { data, error } = await (await db())
+    .from("child")
+    .update({ name })
+    .eq("id", childId)
+    .eq("family_id", household.family.id)
+    .select("id");
+  if (error) throw new Error("Could not save name");
+  if (!data?.length) throw new UserFacingError("That child was not found. Refresh the page and try again.");
+}
+
+export async function addChild(household: Household, name: string): Promise<void> {
+  if (household.children.length >= 12) throw new UserFacingError("You can add up to 12 children.");
+  const { error } = await (await db()).from("child").insert({ family_id: household.family.id, name });
+  if (error) throw new Error("Could not add child");
+}
+
+/** Renames you, or a parent placeholder. */
+export async function renameMember(household: Household, memberId: string, name: string): Promise<void> {
+  const { data, error } = await (await db())
+    .from("member")
+    .update({ display_name: name })
+    .eq("id", memberId)
+    .eq("family_id", household.family.id)
+    .select("id");
+  if (error) throw new Error("Could not save name");
+  if (!data?.length) throw new UserFacingError("That parent was not found. Refresh the page and try again.");
+}
+
+/** Adds the other parent's name so items can be assigned to them. This does not invite anyone. */
+export async function addPlaceholderParent(household: Household, name: string): Promise<void> {
+  if (household.members.length >= 4) throw new UserFacingError("You can add up to 4 parents.");
+  const { error } = await (await db()).from("member").insert({ family_id: household.family.id, display_name: name });
+  if (error) throw new Error("Could not add parent");
+}

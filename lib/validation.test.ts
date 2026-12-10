@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEmail, parseItem, parseQuickAdd, parseSetup } from "./validation";
+import { parseEmail, parseItem, parseName, parseQuickAdd, parseScope, parseSetup } from "./validation";
 
 describe("parseEmail", () => {
   it("accepts and normalises an address", () => {
@@ -60,6 +60,34 @@ describe("parseItem", () => {
   });
   it("needs a date and time", () => {
     expect(parseItem({ ...base, time: "" }, ctx).ok).toBe(false);
+  });
+  it("is a one-off item unless repeat days are ticked", () => {
+    const r = parseItem(base, ctx);
+    expect(r.ok && r.value.rule).toBeNull();
+  });
+  it("reads repeat days and an optional last date", () => {
+    const r = parseItem({ ...base, repeatDays: ["WE", "MO", "nope"], repeatUntil: "2027-06-30" }, ctx);
+    expect(r.ok && r.value.rule).toEqual({ days: ["WE", "MO"], until: "2027-06-30" });
+    const open = parseItem({ ...base, repeatDays: ["FR"], repeatUntil: "" }, ctx);
+    expect(open.ok && open.value.rule).toEqual({ days: ["FR"], until: null });
+  });
+  it("rejects a last repeat before the first", () => {
+    expect(parseItem({ ...base, repeatDays: ["MO"], repeatUntil: "2026-11-30" }, ctx).ok).toBe(false);
+    expect(parseItem({ ...base, repeatDays: ["MO"], repeatUntil: "2026-13-01" }, ctx).ok).toBe(false);
+  });
+});
+
+describe("parseScope and parseName", () => {
+  it("defaults to this one", () => {
+    expect(parseScope("future")).toBe("future");
+    expect(parseScope("everything")).toBe("one");
+    expect(parseScope(null)).toBe("one");
+  });
+  it("cleans and limits names", () => {
+    expect(parseName("  Mia  ", "child")).toEqual({ ok: true, value: "Mia" });
+    expect(parseName(" ", "child").ok).toBe(false);
+    expect(parseName("x".repeat(41), "child").ok).toBe(false);
+    expect(parseName("x".repeat(45), "parent").ok).toBe(true);
   });
 });
 
