@@ -13,8 +13,8 @@ export default function NewItemPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Add item</h1>
-        <Link href="/today" className="min-h-11 content-center px-2 text-accent">
+        <h1 className="text-3xl">Add item</h1>
+        <Link href="/today" className="min-h-11 content-center px-2 font-bold text-accent">
           Cancel
         </Link>
       </div>

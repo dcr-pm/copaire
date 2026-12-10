@@ -7,6 +7,8 @@ import { signOut } from "@/app/actions/auth";
 import { Button, buttonClass } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
+import { Garden } from "@/components/garden";
+import { Pip } from "@/components/pip";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
@@ -15,6 +17,7 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [hopKey, setHopKey] = useState(0);
 
   // Show "Item added." once, then drop it from the address so a refresh does not repeat it.
   useEffect(() => {
@@ -24,19 +27,32 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
   const showToast = useCallback((t: Omit<Toast, "key">) => {
     setError(null);
     setToast({ ...t, key: Date.now() });
+    setHopKey((k) => k + 1);
   }, []);
+
+  const left = data.items.filter((i) => !i.done).length;
+  const doneCount = data.items.length - left + data.alsoDone.length;
+  const headline =
+    data.items.length === 0
+      ? "A quiet day so far"
+      : left === 0
+        ? "All done for today"
+        : `${left} ${left === 1 ? "thing" : "things"} left today`;
 
   return (
     <>
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Today</h1>
-          <p className="text-muted">{data.dateLabel}</p>
+      <header className="flex items-center gap-3">
+        <Pip mood={data.items.length > 0 && left === 0 ? "happy" : "idle"} size={56} hopKey={hopKey} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-muted">{data.dateLabel}</p>
+          <h1 className="text-2xl leading-tight">{headline}</h1>
         </div>
-        <Link href="/items/new" className={buttonClass("secondary", "shrink-0")}>
+        <Link href="/items/new" className={buttonClass("primary", "shrink-0 px-4 text-sm")}>
           Add item
         </Link>
       </header>
+
+      <Garden done={doneCount} total={data.items.length + data.alsoDone.length} />
 
       {justAdded ? <Notice>Item added.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -46,7 +62,7 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
           Today&apos;s items
         </h2>
         {data.items.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border p-5">
+          <div className="flex flex-col items-start gap-3 rounded-3xl border-2 border-dashed border-border p-5">
             <p className="font-medium">Nothing planned for today.</p>
             <p className="text-muted">Add a pick-up, a meal or an activity, and it will show up here.</p>
             <Link href="/items/new" className={buttonClass("primary")}>
@@ -66,13 +82,13 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
 
       {data.alsoDone.length > 0 ? (
         <section aria-labelledby="also-heading" className="flex flex-col gap-2">
-          <h2 id="also-heading" className="text-lg font-semibold">
+          <h2 id="also-heading" className="text-lg">
             Also done today
           </h2>
-          <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface">
+          <ul className="flex flex-col divide-y divide-border rounded-3xl bg-surface">
             {data.alsoDone.map((c) => (
               <li key={c.id} className="flex flex-col px-4 py-3">
-                <span className="font-medium">
+                <span className="font-bold">
                   {c.what}
                   {c.children ? <span className="font-normal text-muted"> · {c.children}</span> : null}
                 </span>
@@ -87,17 +103,17 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
       ) : null}
 
       <section aria-labelledby="upcoming-heading" className="flex flex-col gap-2">
-        <h2 id="upcoming-heading" className="text-lg font-semibold">
+        <h2 id="upcoming-heading" className="text-lg">
           Coming up
         </h2>
         {data.upcoming.length === 0 ? (
           <p className="text-muted">Nothing else planned yet.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface">
+          <ul className="flex flex-col divide-y divide-border rounded-3xl bg-surface">
             {data.upcoming.map((item) => (
               <li key={item.id} className="flex items-baseline justify-between gap-3 px-4 py-3">
                 <span className="flex flex-col">
-                  <span className="font-medium">{item.what}</span>
+                  <span className="font-bold">{item.what}</span>
                   <span className="text-sm text-muted">
                     {item.children} · {item.responsible}
                   </span>
@@ -125,8 +141,12 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
           {toast ? (
             <UndoToast toast={toast} onClose={() => setToast(null)} onError={setError} />
           ) : (
-            <Button variant="secondary" className="w-full shadow-sm" onClick={() => setQuickAddOpen(true)}>
-              Did something else
+            <Button
+              variant="secondary"
+              className="w-full border-dashed bg-background shadow-sm"
+              onClick={() => setQuickAddOpen(true)}
+            >
+              + Did something else
             </Button>
           )}
         </div>
@@ -166,27 +186,33 @@ function ItemCard({
     });
 
   return (
-    <article
-      className={`flex flex-col gap-3 rounded-2xl border p-4 ${
-        item.done ? "border-accent/30 bg-accent-soft" : "border-border bg-surface"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="text-sm font-medium text-muted">{item.time}</span>
-          <h3 className="text-lg font-semibold">{item.what}</h3>
-          <span className="text-muted">{item.children}</span>
-        </div>
-        <span className="rounded-full border border-border bg-background px-3 py-1 text-sm">{item.responsible}</span>
+    <article className={`flex items-center gap-3 rounded-3xl p-3 ${item.done ? "bg-surface/70" : "bg-surface"}`}>
+      <div
+        className={`flex h-12 w-[4.5rem] shrink-0 items-center justify-center whitespace-nowrap rounded-2xl font-display text-sm font-semibold ${
+          item.done ? "bg-accent-soft" : "bg-sun-soft"
+        }`}
+      >
+        {item.time}
       </div>
-      {item.note ? <p className="text-sm text-muted">{item.note}</p> : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="truncate text-base">{item.what}</h3>
+        <span className="text-sm text-muted">
+          {[item.children, item.responsible].filter(Boolean).join(" · ")}
+        </span>
+        {item.note ? <span className="text-sm text-muted">{item.note}</span> : null}
+        {item.done ? (
+          <span className="text-sm font-bold text-accent">
+            Done by {item.done.by === "You" ? "you" : item.done.by} at {item.done.at}
+          </span>
+        ) : null}
+      </div>
       {item.done ? (
-        <p className="flex items-center gap-2 font-medium text-accent">
+        <span className="flower-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
           <CheckIcon />
-          Done by {item.done.by === "You" ? "you" : item.done.by} at {item.done.at}
-        </p>
+          <span className="sr-only">Done</span>
+        </span>
       ) : (
-        <Button onClick={markDone} disabled={pending} className="min-h-14 w-full text-lg">
+        <Button onClick={markDone} disabled={pending} className="shrink-0 px-4 text-sm">
           {pending ? "Saving…" : "Mark done"}
         </Button>
       )}

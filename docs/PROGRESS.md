@@ -1,5 +1,25 @@
 # Progress
 
+## Design refresh, step 1: the new look on existing screens
+
+Status: built on branch `claude/design-refresh`, waiting for the owner to try the preview. Design canvas: https://claude.ai/artifact/HVQVCUdJPoxxngbokwi5og
+
+### Done
+
+- New colours (cool paper background, teal accent, sunny yellow) with a matching dark mode, all as tokens in `app/globals.css`.
+- Fonts: Fredoka for headings, Nunito for text, loaded with Next's built-in font loader and served from our own site.
+- Pip, the family helper (`components/pip.tsx`): on the start page, sign-in, setup and Today. Pip hops once when something is marked done or logged, and looks happy when the day is done.
+- Family garden on Today (`components/garden.tsx`): one flower for each thing done today, by anyone. No database change; it counts today's done items.
+- Today restyled to match the design: time tiles, compact "Mark done", tick when done, yellow Undo button, dashed "Did something else".
+- Buttons, fields, choice chips and notices restyled in `components/ui`.
+- All motion is switched off when the phone asks for reduced motion.
+
+### Next
+
+- Owner tries the preview on a phone.
+- Then milestone 2 (repeating items, calendar, effort log, recap) in the new style.
+- Then personal goals and the care time timer, after adding them to `SPEC.md`.
+
 ## Milestone 1: Foundation and Today
 
 Status: done. Live at https://copaire-s9x2.vercel.app. Owner signed up, signed in and accepted milestone 1 on 2026-12-10, keeping sign-in as it is (guest sign-in left off). Merged into `main`.

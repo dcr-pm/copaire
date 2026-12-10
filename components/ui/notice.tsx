@@ -7,7 +7,7 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "error"; c
       ? "border-danger/40 text-danger"
       : "border-border text-foreground";
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={`rounded-xl border bg-surface px-4 py-3 ${cls}`}>
+    <p role={tone === "error" ? "alert" : "status"} className={`rounded-2xl border-2 bg-surface px-4 py-3 ${cls}`}>
       {children}
     </p>
   );
