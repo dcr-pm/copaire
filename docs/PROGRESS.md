@@ -60,6 +60,7 @@ Online setup, where we stopped on 2026-12-10:
 | Migration workflow strips pasted spaces and checks the token starts with `sbp_` | Pasting mistakes were the main setup problem; the check names the fix in plain words. |
 | "Try it without email" guest sign-in, behind `ALLOW_GUEST_SIGN_IN` | Owner asked for easier testing. Uses Supabase guest (anonymous) accounts, so the family privacy rules still apply. Switch off before real families use the app. |
 | Dates handled with the built-in `Intl` API, no date library | Fewer dependencies; covered by tests including daylight-saving changes. |
+| Gamification direction: "same team" plus personal goals (design only, not built yet) | Owner chose it on 2026-12-10 from three options. Works when one parent is not interested, and keeps the rule against ranking parents. No leaderboard. Design canvas: https://claude.ai/artifact/HVQVCUdJPoxxngbokwi5og |
 
 ### New dependencies
 
