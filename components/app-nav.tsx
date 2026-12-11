@@ -1,15 +1,18 @@
 import Link from "next/link";
-import { CalendarIcon, HomeIcon, ListIcon, SparkIcon, SunIcon } from "@/components/ui/icons";
+import { MedalIcon, MoneyIcon, PeopleIcon, SunIcon, TrophyIcon } from "@/components/ui/icons";
 
 const TABS = [
   { key: "today", href: "/today", label: "Today", Icon: SunIcon },
-  { key: "calendar", href: "/calendar", label: "Calendar", Icon: CalendarIcon },
-  { key: "log", href: "/log", label: "Log", Icon: ListIcon },
-  { key: "recap", href: "/recap", label: "Recap", Icon: SparkIcon },
-  { key: "family", href: "/family", label: "Family", Icon: HomeIcon },
+  { key: "scores", href: "/scores", label: "Scores", Icon: TrophyIcon },
+  { key: "money", href: "/money", label: "Money", Icon: MoneyIcon },
+  { key: "awards", href: "/awards", label: "Awards", Icon: MedalIcon },
+  { key: "family", href: "/family", label: "Family", Icon: PeopleIcon },
 ] as const;
 
-export type Tab = (typeof TABS)[number]["key"];
+/** Screens without their own tab light up the tab they open from (NAV-2). */
+const PARENT_TAB = { calendar: "today", log: "today", recap: "scores" } as const;
+
+export type Tab = (typeof TABS)[number]["key"] | keyof typeof PARENT_TAB;
 
 /** Height of the bar, so fixed content above it can sit clear of it. */
 export const NAV_SPACE = "pb-28";
@@ -23,7 +26,7 @@ export function AppNav({ current }: { current: Tab }) {
     >
       <ul className="mx-auto flex max-w-md">
         {TABS.map(({ key, href, label, Icon }) => {
-          const active = key === current;
+          const active = key === (current in PARENT_TAB ? PARENT_TAB[current as keyof typeof PARENT_TAB] : current);
           return (
             <li key={key} className="flex-1">
               <Link

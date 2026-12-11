@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
 import { getTodayView } from "@/lib/data/today";
 import { getMyProgress } from "@/lib/data/game";
+import { getTeamWeek } from "@/lib/data/team";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toScreenData } from "./screen-data";
@@ -28,6 +29,16 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
-  const [view, progress, params] = await Promise.all([getTodayView(household), getMyProgress(household), searchParams]);
-  return <TodayScreen data={toScreenData(view, progress)} justAdded={params.added === "1"} />;
+  const [view, progress, team, params] = await Promise.all([
+    getTodayView(household),
+    getMyProgress(household),
+    getTeamWeek(household),
+    searchParams,
+  ]);
+  return (
+    <TodayScreen
+      data={toScreenData(view, progress, { done: team.done, goal: team.goal, progress: team.progress })}
+      justAdded={params.added === "1"}
+    />
+  );
 }

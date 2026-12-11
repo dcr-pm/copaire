@@ -5,14 +5,18 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { markDoneAction } from "@/app/actions/today";
 import { signOut } from "@/app/actions/auth";
 import { Button, buttonClass } from "@/components/ui/button";
-import { CheckIcon, RepeatIcon } from "@/components/ui/icons";
+import { CalendarIcon, CheckIcon, ListIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
-import { Garden } from "@/components/garden";
+import { GoalRing } from "@/components/goal-ring";
+import { goalLine } from "@/lib/team";
 import { HeroCard } from "@/components/hero-card";
 import { PLANNED_XP_LABEL } from "@/lib/xp";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
+
+const iconLink =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface text-foreground";
 
 export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: boolean }) {
   const [toast, setToast] = useState<Toast | null>(null);
@@ -32,7 +36,6 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
   }, []);
 
   const left = data.items.filter((i) => !i.done && !i.skipped).length;
-  const doneCount = data.items.filter((i) => i.done).length + data.alsoDone.length;
   const headline =
     data.items.length === 0
       ? "A quiet day so far"
@@ -47,7 +50,13 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
           <p className="truncate text-sm font-bold text-muted">{data.dateLabel}</p>
           <h1 className="truncate text-2xl leading-tight">Hi {data.myName}</h1>
         </div>
-        <Link href="/items/new" className={buttonClass("primary", "shrink-0 px-4 text-sm")}>
+        <Link href="/calendar" aria-label="Calendar" className={iconLink}>
+          <CalendarIcon className="h-5 w-5" />
+        </Link>
+        <Link href="/log" aria-label="Effort log" className={iconLink}>
+          <ListIcon className="h-5 w-5" />
+        </Link>
+        <Link href="/items/new" className={buttonClass("primary", "min-h-11 shrink-0 px-3 text-sm")}>
           Add item
         </Link>
       </header>
@@ -59,7 +68,13 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         hopKey={hopKey}
       />
 
-      <Garden done={doneCount} total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length} />
+      <Link href="/scores" className="flex items-center gap-4 rounded-3xl bg-surface px-4 py-3.5">
+        <GoalRing progress={data.team.progress} />
+        <span className="flex flex-col">
+          <span className="font-extrabold">Family goal this week</span>
+          <span className="text-sm text-muted">{goalLine(data.team.done, data.team.goal)}</span>
+        </span>
+      </Link>
 
       {justAdded ? <Notice>Item added.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}

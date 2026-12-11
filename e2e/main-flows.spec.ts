@@ -24,9 +24,9 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
 
   // Add a weekly pick-up from the calendar, starting today.
-  await nav.getByRole("link", { name: "Calendar" }).click();
+  await page.getByRole("link", { name: "Calendar", exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Calendar" })).toBeVisible();
-  await page.getByRole("link", { name: "Add item" }).first().click();
+  await page.getByRole("link", { name: "Add item" }).filter({ visible: true }).first().click();
   await page.getByText("Pick-up", { exact: true }).filter({ visible: true }).click();
   await page.getByLabel("Name (optional)").filter({ visible: true }).fill("School pick-up");
   await page.getByLabel("Time", { exact: true }).filter({ visible: true }).fill("23:30");
@@ -43,7 +43,8 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await expect(page.getByText(/Done by you at/).filter({ visible: true })).toBeVisible();
 
   // Next week it is planned again. Skip that one.
-  await nav.getByRole("link", { name: "Calendar" }).click();
+  await nav.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("link", { name: "Calendar", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: "Later" }).click();
   await page.getByRole("link", { name: /School pick-up/ }).first().click();
   await expect(page.getByText("Planned", { exact: true }).filter({ visible: true })).toBeVisible();
@@ -61,7 +62,8 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await expect(page.getByText("10:15 p.m.").filter({ visible: true }).first()).toBeVisible();
 
   // The effort log has the entry. Edit its note.
-  await nav.getByRole("link", { name: "Log" }).click();
+  await nav.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("link", { name: "Effort log" }).filter({ visible: true }).click();
   await expect(page.getByText("School pick-up").filter({ visible: true }).first()).toBeVisible();
   await page.getByRole("link", { name: "Edit School pick-up" }).click();
   await page.getByLabel("Note (optional)").filter({ visible: true }).fill("Brought a snack");
@@ -86,6 +88,12 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   expect(text).not.toMatch(/winner|leaderboard|score|more than|!/i);
   await page.getByRole("tab", { name: "Family week" }).click();
   await expect(page.getByText(/You at/).filter({ visible: true })).toBeVisible();
+
+  // Scores: the family goal counts everything together; head-to-head is off.
+  await nav.getByRole("link", { name: "Scores" }).click();
+  await expect(page.getByText(/1 of 40 things done together/).filter({ visible: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Head-to-head" }).click();
+  await expect(page.getByRole("heading", { name: "Friendly competition is off" })).toBeVisible();
 
   // Family: add the other parent by name.
   await nav.getByRole("link", { name: "Family" }).click();

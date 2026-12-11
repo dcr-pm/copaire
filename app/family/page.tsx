@@ -7,6 +7,8 @@ import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FamilyForm } from "./family-form";
+import { GameSettingsForm } from "./game-settings-form";
+import { competitionState } from "@/lib/game-state";
 
 export const metadata: Metadata = { title: "Family · Copaire" };
 
@@ -30,6 +32,7 @@ async function FamilyContent() {
   if (household === "no-family") redirect("/setup");
   const me = household.me;
   const others = household.members.filter((m) => !m.isMe);
+  const competition = competitionState(household.members);
 
   return (
     <>
@@ -43,6 +46,20 @@ async function FamilyContent() {
       <p className="text-sm text-muted">
         Adding the other parent&apos;s name lets you assign items to them. It doesn&apos;t invite them or create an account.
       </p>
+      <GameSettingsForm
+        weeklyGoal={household.family.weeklyGoal}
+        lateWindowMinutes={household.family.lateWindowMinutes}
+        demeritsOn={household.family.demeritsOn}
+        myCompetition={me.competitionOptIn}
+        other={
+          competition.other
+            ? {
+                name: competition.other.displayName,
+                state: competition.other.isPlaceholder ? "no account yet" : competition.other.competitionOptIn ? "on" : "off",
+              }
+            : null
+        }
+      />
       <form action={signOut} className="flex items-center justify-between rounded-3xl bg-surface px-4 py-2 text-sm">
         <span className="text-muted">Signed in as {me.displayName}</span>
         <Button variant="quiet" type="submit">

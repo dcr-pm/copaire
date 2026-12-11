@@ -172,3 +172,18 @@ export function parseName(raw: unknown, what: "child" | "parent"): Result<string
   if (name.length > max) return { ok: false, error: `Keep the name under ${max} characters.` };
   return { ok: true, value: name };
 }
+
+export type GameSettings = { weeklyGoal: number; lateWindowMinutes: 5 | 10 | 15; demeritsOn: boolean };
+
+/** Family > Game settings (FAM-3). */
+export function parseGameSettings(raw: { weeklyGoal: unknown; lateWindowMinutes: unknown; demeritsOn: unknown }): Result<GameSettings> {
+  const goal = Number(clean(raw.weeklyGoal));
+  if (!Number.isInteger(goal) || goal < 1 || goal > 500) {
+    return { ok: false, error: "Enter a weekly family goal from 1 to 500." };
+  }
+  const late = Number(clean(raw.lateWindowMinutes));
+  if (late !== 5 && late !== 10 && late !== 15) {
+    return { ok: false, error: "Choose 5, 10 or 15 minutes for when something counts as late." };
+  }
+  return { ok: true, value: { weeklyGoal: goal, lateWindowMinutes: late, demeritsOn: raw.demeritsOn === "on" } };
+}
