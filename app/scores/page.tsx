@@ -12,6 +12,8 @@ import { buttonClass } from "@/components/ui/button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CompetitionToggle } from "./competition-toggle";
+import { HeadToHeadBoard } from "./head-to-head-board";
+import { getHeadToHead } from "@/lib/data/h2h";
 
 export const metadata: Metadata = { title: "Scores · Copaire" };
 
@@ -130,16 +132,11 @@ async function SameTeam({ household }: { household: Household }) {
   );
 }
 
-function HeadToHead({ household }: { household: Household }) {
+async function HeadToHead({ household }: { household: Household }) {
   const s = competitionState(household.members);
-  if (s.headToHead) {
-    // The scoreboard arrives with the rest of head-to-head (SPEC: H2H-3 to H2H-6).
-    return (
-      <div className="flex flex-col gap-3 rounded-3xl bg-surface p-5">
-        <p className="font-bold">Friendly competition is on for you both.</p>
-        <CompetitionToggle on variant="link" />
-      </div>
-    );
+  if (s.headToHead && s.other) {
+    const other = household.members.find((m) => m.id === s.other!.id)!;
+    return <HeadToHeadBoard household={household} other={other} v={await getHeadToHead(household, other)} />;
   }
   const other = s.other;
   const stateLabel = (on: boolean) => (on ? "On" : "Off");

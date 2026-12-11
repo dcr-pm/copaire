@@ -19,6 +19,8 @@ export type Member = {
   isMe: boolean;
   isPlaceholder: boolean;
   competitionOptIn: boolean;
+  /** When this parent last switched friendly competition on. */
+  competitionSince: Date | null;
 };
 export type Child = { id: string; name: string };
 

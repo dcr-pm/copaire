@@ -33,6 +33,9 @@ create trigger family_check before insert or update on public.family
 
 alter table public.member
   add column competition_opt_in boolean not null default false,
+  -- When friendly competition was last switched on. Set by the server; null while off.
+  -- The head-to-head season counts only weeks after both parents switched it on (H2H-5).
+  add column competition_since timestamptz,
   add column color text check (color is null or color in ('teal', 'orange', 'blue', 'purple', 'green', 'pink'));
 
 grant update (competition_opt_in, color) on public.member to authenticated;
@@ -45,6 +48,11 @@ begin
   if new.competition_opt_in is distinct from old.competition_opt_in
      and (old.user_id is null or old.user_id is distinct from auth.uid()) then
     raise exception 'Only you can switch friendly competition on or off for yourself';
+  end if;
+  if new.competition_opt_in is distinct from old.competition_opt_in then
+    new.competition_since := case when new.competition_opt_in then now() else null end;
+  else
+    new.competition_since := old.competition_since;
   end if;
   return new;
 end;

@@ -165,11 +165,17 @@ describe("milestone 2.5: game settings, money, badges and care time", () => {
 
   it("lets each parent switch friendly competition only for themselves, never for a placeholder", async () => {
     await asUser(db, ANA, async (q) => {
-      const [me] = await q<{ competition_opt_in: boolean }>(
-        "update member set competition_opt_in = true where id = $1 returning competition_opt_in",
+      const [me] = await q<{ competition_opt_in: boolean; competition_since: Date | null }>(
+        "update member set competition_opt_in = true where id = $1 returning competition_opt_in, competition_since",
         [ana.member],
       );
       expect(me.competition_opt_in).toBe(true);
+      expect(me.competition_since).not.toBeNull();
+      const [off] = await q<{ competition_since: Date | null }>(
+        "update member set competition_opt_in = false where id = $1 returning competition_since",
+        [ana.member],
+      );
+      expect(off.competition_since).toBeNull();
     });
     await expect(
       asUser(db, ANA, (q) => q("update member set competition_opt_in = true where id = $1", [ana.placeholder])),

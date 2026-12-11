@@ -8,6 +8,7 @@ type MemberRow = {
   user_id: string | null;
   display_name: string;
   competition_opt_in: boolean;
+  competition_since: string | null;
 };
 
 type FamilyRow = {
@@ -33,7 +34,7 @@ export async function getHousehold(): Promise<Household | "signed-out" | "no-fam
   // Row-level security limits these reads to the user's own family.
   const { data: members, error } = await supabase
     .from("member")
-    .select("id, family_id, user_id, display_name, competition_opt_in")
+    .select("id, family_id, user_id, display_name, competition_opt_in, competition_since")
     .order("created_at");
   if (error) throw new Error("Could not load your family");
   const mine = (members as MemberRow[]).find((m) => m.user_id === userId);
@@ -55,6 +56,7 @@ export async function getHousehold(): Promise<Household | "signed-out" | "no-fam
     isMe: m.user_id === userId,
     isPlaceholder: m.user_id === null,
     competitionOptIn: m.competition_opt_in,
+    competitionSince: m.competition_since ? new Date(m.competition_since) : null,
   });
 
   return {
