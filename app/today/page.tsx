@@ -5,6 +5,7 @@ import { getHousehold } from "@/lib/data/household";
 import { getTodayView } from "@/lib/data/today";
 import { getMyProgress } from "@/lib/data/game";
 import { getTeamWeek } from "@/lib/data/team";
+import { getMyBadges } from "@/lib/data/badges";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toScreenData } from "./screen-data";
@@ -34,6 +35,8 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
     getMyProgress(household),
     getTeamWeek(household),
     searchParams,
+    // Stores the date of any badge reached since the last visit. Never blocks Today.
+    getMyBadges(household).catch(() => null),
   ]);
   return (
     <TodayScreen

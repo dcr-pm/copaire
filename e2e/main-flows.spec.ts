@@ -95,6 +95,11 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.getByRole("tab", { name: "Head-to-head" }).click();
   await expect(page.getByRole("heading", { name: "Friendly competition is off" })).toBeVisible();
 
+  // Awards: level, badges with progress, and how XP works.
+  await nav.getByRole("link", { name: "Awards" }).click();
+  await expect(page.getByRole("heading", { name: "Badges · 0 of 12" })).toBeVisible();
+  await expect(page.getByText("1 of 10").filter({ visible: true }).first()).toBeVisible();
+
   // Family: add the other parent by name.
   await nav.getByRole("link", { name: "Family" }).click();
   await page.getByLabel("Add the other parent").filter({ visible: true }).fill("Sam");
