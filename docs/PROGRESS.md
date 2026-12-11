@@ -1,8 +1,29 @@
 # Progress
 
+## Milestone 2.5: game layer and expenses
+
+Status: starting, on branch `milestone-2.5`. SPEC.md updated with the Milestone 2.5 section and the changed rules PR-3, PR-6 and PR-10 (owner's as-built spec, 2026-12-11). Plan proposed to the owner; waiting on the placeholder-parent question before head-to-head.
+
+### Plan
+
+1. One database migration for all of 2.5 (new settings columns, expenses, settle-ups, badges, care sessions), with row-level security and cross-family tests. Owner runs "Apply database migrations" once.
+2. XP and levels on Today: hero card, what each item earns, "Marked done · +15 XP".
+3. New bottom bar (Today, Scores, Money, Awards, Family), Same team on Scores, the family goal ring on Today, weekly goal in Family.
+4. Awards: personal badges with earned dates and progress, and how XP works.
+5. Money: log expenses, balance, settle-ups, split setting, CSV, upcoming expenses on Today.
+6. Care time timer.
+7. Head-to-head, weekly awards and demerits (after the owner answers the placeholder-parent question).
+8. Browser tests, PROGRESS update, pull request.
+
+### Decisions
+
+| Decision | Why |
+| --- | --- |
+| CLAUDE.md product rules updated to match the new PR-3 and PR-6 | The old wording banned all scores and side-by-side totals, which would block head-to-head. |
+
 ## Milestone 2: Calendar, log and recap
 
-Status: built on branch `claude/project-thread-p9isg7` (on top of the design refresh), checks pass locally, not pushed yet. Waiting for the owner's go-ahead to push, open a pull request, and apply the new database migration.
+Status: done. Merged into `main` as pull request 3 on 2026-12-10 (with the design refresh), and its migration is applied.
 
 ### Done
 
