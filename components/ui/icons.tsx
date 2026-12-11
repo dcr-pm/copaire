@@ -81,3 +81,11 @@ export function ChevronIcon({ className = "h-5 w-5", dir = "right" }: IconProps 
     </Svg>
   );
 }
+
+export function FlameIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
+    </Svg>
+  );
+}

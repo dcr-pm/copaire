@@ -8,7 +8,8 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { CheckIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { Garden } from "@/components/garden";
-import { Pip } from "@/components/pip";
+import { HeroCard } from "@/components/hero-card";
+import { PLANNED_XP_LABEL } from "@/lib/xp";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
@@ -42,15 +43,21 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
   return (
     <>
       <header className="flex items-center gap-3">
-        <Pip mood={data.items.length > 0 && left === 0 ? "happy" : "idle"} size={56} hopKey={hopKey} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-muted">{data.dateLabel}</p>
-          <h1 className="text-2xl leading-tight">{headline}</h1>
+          <h1 className="truncate text-2xl leading-tight">Hi {data.myName}</h1>
         </div>
         <Link href="/items/new" className={buttonClass("primary", "shrink-0 px-4 text-sm")}>
           Add item
         </Link>
       </header>
+
+      <HeroCard
+        progress={data.progress}
+        line={headline}
+        mood={data.items.length > 0 && left === 0 ? "happy" : "idle"}
+        hopKey={hopKey}
+      />
 
       <Garden done={doneCount} total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length} />
 
@@ -186,7 +193,7 @@ function ItemCard({
   const markDone = () =>
     startTransition(async () => {
       const result = await markDoneAction(item.id);
-      if (result.ok) onDone({ completionId: result.value, message: `${item.what} marked done` });
+      if (result.ok) onDone({ completionId: result.value.id, message: `Marked done · +${result.value.xp} XP` });
       else onError(result.error);
     });
 
@@ -215,6 +222,9 @@ function ItemCard({
           {[item.children, item.responsible].filter(Boolean).join(" · ")}
         </span>
         {item.note ? <span className="text-sm text-muted">{item.note}</span> : null}
+        {!item.done && !item.skipped ? (
+          <span className="text-xs font-bold text-muted">{PLANNED_XP_LABEL}</span>
+        ) : null}
         {item.done ? (
           <span className="text-sm font-bold text-accent">
             Done by {item.done.by === "You" ? "you" : item.done.by} at {item.done.at}

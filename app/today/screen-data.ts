@@ -1,6 +1,7 @@
 import { categoryLabel } from "@/lib/categories";
 import type { Member, TodayItem, TodayView } from "@/lib/data/types";
 import { formatDayLabel, formatLongDate, formatTime } from "@/lib/time";
+import type { HeroProgress } from "@/components/hero-card";
 
 /** Plain, pre-formatted data for the Today screen, so the browser never has to guess the time zone. */
 export type ScreenItem = {
@@ -23,6 +24,7 @@ export type ScreenData = {
   alsoDone: { id: string; what: string; children: string; by: string; at: string; note: string | null }[];
   upcoming: ScreenItem[];
   children: { id: string; name: string }[];
+  progress: HeroProgress;
 };
 
 function who(m: Member | null, fallback: string): string {
@@ -34,7 +36,7 @@ function names(list: { name: string }[]): string {
   return list.map((c) => c.name).join(", ");
 }
 
-export function toScreenData(view: TodayView): ScreenData {
+export function toScreenData(view: TodayView, progress: HeroProgress): ScreenData {
   const tz = view.household.family.timeZone;
   const toItem = (i: TodayItem): ScreenItem => ({
     id: i.id,
@@ -65,5 +67,14 @@ export function toScreenData(view: TodayView): ScreenData {
     })),
     upcoming: view.upcoming.map(toItem),
     children: view.household.children,
+    progress: {
+      level: progress.level,
+      name: progress.name,
+      xp: progress.xp,
+      next: progress.next,
+      toNext: progress.toNext,
+      progress: progress.progress,
+      streakWeeks: progress.streakWeeks,
+    },
   };
 }

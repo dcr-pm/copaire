@@ -39,6 +39,7 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await nav.getByRole("link", { name: "Today" }).click();
   await expect(page.getByRole("heading", { name: "School pick-up" })).toBeVisible();
   await page.getByRole("button", { name: "Mark done" }).click();
+  await expect(page.getByText("Marked done · +15 XP").filter({ visible: true })).toBeVisible();
   await expect(page.getByText(/Done by you at/).filter({ visible: true })).toBeVisible();
 
   // Next week it is planned again. Skip that one.
