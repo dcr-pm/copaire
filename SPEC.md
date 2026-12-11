@@ -196,7 +196,7 @@ XP, levels, points, weekly awards and demerits are worked out from completions a
 
 ### Open questions for milestone 2.5
 
-- Placeholder parents cannot sign in, so they cannot opt in to head-to-head. Until milestone 3 invites exist, should the signed-in parent be able to switch it on for both, or should head-to-head wait for a real second account?
+- Answered 2026-12-11: head-to-head waits for a real second account. It is built and tested in 2.5 but stays hidden while the other parent is a placeholder, because a placeholder cannot opt in or record anything. Milestone 3 adds a way to invite the other parent to join.
 - DEM-2 measures lateness by when "Mark done" was tapped. Is that close enough, or should a parent be able to dispute a demerit?
 - Level names for levels 1 to 6 and 9 and up.
 - Which currency to default to, if not CAD.
@@ -208,7 +208,7 @@ Stop at the end of each milestone so the owner can try it before the next one st
 - **1. Foundation and Today.** Project scaffold, sign-in, setup flow, items for today, one-tap done, quick-add. Deployed to a preview URL.
 - **2. Calendar, log and recap.** Recurring items, week and month views, effort log with filters and export, weekly recap with streak and milestones.
 - **2.5. Game layer and expenses.** XP and levels, same team weekly goal, opt-in head-to-head with weekly awards and demerits, personal badges, expense logging with a balance and settle-ups, and the care time timer. See "Milestone 2.5" above.
-- **3. A link for the other parent.** Share an item by link. The other parent opens it with no account and taps Confirm, Can't, or Ask to swap. The response is recorded with a timestamp and shown on the item.
+- **3. A link for the other parent.** Share an item by link. The other parent opens it with no account and taps Confirm, Can't, or Ask to swap. The response is recorded with a timestamp and shown on the item. Also: invite the other parent to join the family with their own account, turning the placeholder into a real parent (needed before head-to-head can be switched on).
 - **4. Polish.** Installable web app, empty states, loading and error states, accessibility pass, basic usage counts that contain no personal content.
 
 ## Out of scope for version 1
