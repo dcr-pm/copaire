@@ -106,6 +106,16 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.getByRole("button", { name: "Add", exact: true }).last().click();
   await expect(page.getByText(/Added Sam/).filter({ visible: true })).toBeVisible();
 
+  // Care time: start and stop the timer; the session goes in the effort log.
+  await nav.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("button", { name: "Start care time" }).click();
+  await page.getByRole("button", { name: "Start timer" }).click();
+  await expect(page.getByText(/Running ·/).filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: "Stop timer" }).click();
+  await expect(page.getByRole("button", { name: "Start care time" })).toBeVisible();
+  await page.getByRole("link", { name: "Effort log" }).filter({ visible: true }).click();
+  await expect(page.getByText("Care time", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+
   // Money: log an expense, see the balance, settle up, download.
   await nav.getByRole("link", { name: "Money" }).click();
   await page.getByRole("link", { name: "Add expense" }).click();

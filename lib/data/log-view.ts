@@ -6,6 +6,7 @@ import type { LogEntry } from "./log";
 /** One log entry, formatted in the family's time zone for screens, print and CSV. */
 export type LogRow = {
   id: string;
+  kind: "done" | "care";
   day: string;
   dayLabel: string;
   what: string;
@@ -26,10 +27,11 @@ export function toLogRows(entries: LogEntry[], timeZone: string, opts: { youLabe
     const schedDay = sched ? localDate(sched, timeZone) : null;
     return {
       id: e.id,
+      kind: e.kind,
       day,
       dayLabel: formatLocalDate(day, { weekday: "long", month: "long", day: "numeric" }),
       what: e.title ?? categoryLabel(e.category),
-      category: categoryLabel(e.category),
+      category: e.kind === "care" ? "Care time" : categoryLabel(e.category),
       children: e.children.map((c) => c.name).join(", "),
       by: e.doneBy ? (opts.youLabel && e.doneBy.isMe ? "You" : e.doneBy.displayName) : "Someone",
       doneTime: formatTime(e.doneAt, timeZone),

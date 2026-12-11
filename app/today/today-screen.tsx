@@ -13,12 +13,13 @@ import { HeroCard } from "@/components/hero-card";
 import { PLANNED_XP_LABEL } from "@/lib/xp";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
+import { CareTimer, type CareTimerData } from "./care-timer";
 import { UndoToast, type Toast } from "./undo-toast";
 
 const iconLink =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface text-foreground";
 
-export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: boolean }) {
+export function TodayScreen({ data, justAdded, care }: { data: ScreenData; justAdded: boolean; care: CareTimerData }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -123,6 +124,8 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
           </ul>
         </section>
       ) : null}
+
+      <CareTimer data={care} kids={data.children} />
 
       <section aria-labelledby="upcoming-heading" className="flex flex-col gap-2">
         <h2 id="upcoming-heading" className="text-lg">
