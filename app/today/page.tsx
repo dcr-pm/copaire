@@ -6,6 +6,9 @@ import { getTodayView } from "@/lib/data/today";
 import { getMyProgress } from "@/lib/data/game";
 import { getTeamWeek } from "@/lib/data/team";
 import { getMyBadges } from "@/lib/data/badges";
+import { getUpcomingExpenses } from "@/lib/data/expenses";
+import { expenseRow } from "@/lib/data/money-view";
+import { addDays, localDate } from "@/lib/time";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toScreenData } from "./screen-data";
@@ -30,17 +33,23 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
-  const [view, progress, team, params] = await Promise.all([
+  const today = localDate(new Date(), household.family.timeZone);
+  const [view, progress, team, params, , expenses] = await Promise.all([
     getTodayView(household),
     getMyProgress(household),
     getTeamWeek(household),
     searchParams,
     // Stores the date of any badge reached since the last visit. Never blocks Today.
     getMyBadges(household).catch(() => null),
+    getUpcomingExpenses(household, today, addDays(today, 60), 3),
   ]);
+  const upcomingExpenses = expenses.map((e) => {
+    const r = expenseRow(e, household, today);
+    return { id: r.id, what: r.what, children: r.children, amount: r.amount, paidBy: r.paidBy, day: r.date };
+  });
   return (
     <TodayScreen
-      data={toScreenData(view, progress, { done: team.done, goal: team.goal, progress: team.progress })}
+      data={toScreenData(view, progress, { done: team.done, goal: team.goal, progress: team.progress }, upcomingExpenses)}
       justAdded={params.added === "1"}
     />
   );

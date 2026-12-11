@@ -128,7 +128,7 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         <h2 id="upcoming-heading" className="text-lg">
           Coming up
         </h2>
-        {data.upcoming.length === 0 ? (
+        {data.upcoming.length === 0 && data.upcomingExpenses.length === 0 ? (
           <p className="text-muted">Nothing else planned yet.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border rounded-3xl bg-surface">
@@ -149,6 +149,21 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
                   <br />
                   {item.time}
                 </span>
+                </Link>
+              </li>
+            ))}
+            {data.upcomingExpenses.map((e) => (
+              <li key={e.id}>
+                <Link href={`/money/${e.id}`} className="flex items-baseline justify-between gap-3 px-4 py-3">
+                  <span className="flex flex-col">
+                    <span className="font-bold">
+                      {e.what} due{e.children ? <span className="font-normal text-muted"> · {e.children}</span> : null}
+                    </span>
+                    <span className="text-sm text-muted">
+                      Expense · {e.amount} · {e.paidBy}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right text-sm text-muted">{e.day}</span>
                 </Link>
               </li>
             ))}

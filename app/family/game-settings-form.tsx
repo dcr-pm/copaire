@@ -15,12 +15,15 @@ export function GameSettingsForm({
   demeritsOn,
   myCompetition,
   other,
+  mySplit,
 }: {
   weeklyGoal: number;
   lateWindowMinutes: number;
   demeritsOn: boolean;
   myCompetition: boolean;
   other: { name: string; state: string } | null;
+  /** Your share of shared expenses. */
+  mySplit: number;
 }) {
   const [state, action, pending] = useActionState<GameFormState, FormData>(saveGameSettingsAction, {
     error: null,
@@ -70,6 +73,20 @@ export function GameSettingsForm({
             ))}
           </div>
         </fieldset>
+
+        {other ? (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 font-bold">Split shared expenses</legend>
+            <p className="text-sm text-muted">A change applies to expenses logged from now on.</p>
+            <div className="flex flex-col gap-2">
+              {[50, 60, 40].map((pct) => (
+                <Chip key={pct} type="radio" name="split" value={pct} defaultChecked={pct === mySplit}>
+                  {pct === 50 ? "50/50" : `You ${pct} · ${other.name} ${100 - pct}`}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
 
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save game settings"}

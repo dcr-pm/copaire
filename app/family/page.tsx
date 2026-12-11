@@ -33,6 +33,7 @@ async function FamilyContent() {
   const me = household.me;
   const others = household.members.filter((m) => !m.isMe);
   const competition = competitionState(household.members);
+  const split = household.family.expenseSplit;
 
   return (
     <>
@@ -51,6 +52,9 @@ async function FamilyContent() {
         lateWindowMinutes={household.family.lateWindowMinutes}
         demeritsOn={household.family.demeritsOn}
         myCompetition={me.competitionOptIn}
+        mySplit={
+          split.memberId === me.id ? split.percent : split.memberId ? 100 - split.percent : 50
+        }
         other={
           competition.other
             ? {

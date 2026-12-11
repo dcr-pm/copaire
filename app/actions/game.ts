@@ -24,6 +24,7 @@ export async function saveGameSettingsAction(_prev: GameFormState, formData: For
       weeklyGoal: formData.get("weeklyGoal"),
       lateWindowMinutes: formData.get("lateWindowMinutes"),
       demeritsOn: formData.get("demeritsOn"),
+      split: formData.get("split"),
     });
     if (!parsed.ok) throw new UserFacingError(parsed.error);
     await saveGameSettings(await requireHousehold(), parsed.value);

@@ -22,7 +22,15 @@ export async function setCompetition(household: Household, on: boolean): Promise
 export async function saveGameSettings(household: Household, s: GameSettings): Promise<void> {
   const { data, error } = await (await db())
     .from("family")
-    .update({ weekly_goal: s.weeklyGoal, late_window_minutes: s.lateWindowMinutes, demerits_on: s.demeritsOn })
+    .update({
+      weekly_goal: s.weeklyGoal,
+      late_window_minutes: s.lateWindowMinutes,
+      demerits_on: s.demeritsOn,
+      // The split is stored from your side; it applies to expenses logged from now on (EXP-3).
+      ...(s.mySplitPercent === null
+        ? {}
+        : { expense_split_member_id: s.mySplitPercent === 50 ? null : household.me.id, expense_split_percent: s.mySplitPercent }),
+    })
     .eq("id", household.family.id)
     .select("id");
   if (error || !data?.length) throw new Error("Could not save game settings");

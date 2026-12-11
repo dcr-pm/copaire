@@ -26,6 +26,8 @@ export type ScreenData = {
   children: { id: string; name: string }[];
   progress: HeroProgress;
   team: { done: number; goal: number; progress: number };
+  /** Expenses dated later, for "Coming up" (EXP-8). */
+  upcomingExpenses: { id: string; what: string; children: string; amount: string; paidBy: string; day: string }[];
 };
 
 function who(m: Member | null, fallback: string): string {
@@ -37,7 +39,12 @@ function names(list: { name: string }[]): string {
   return list.map((c) => c.name).join(", ");
 }
 
-export function toScreenData(view: TodayView, progress: HeroProgress, team: ScreenData["team"]): ScreenData {
+export function toScreenData(
+  view: TodayView,
+  progress: HeroProgress,
+  team: ScreenData["team"],
+  upcomingExpenses: ScreenData["upcomingExpenses"] = [],
+): ScreenData {
   const tz = view.household.family.timeZone;
   const toItem = (i: TodayItem): ScreenItem => ({
     id: i.id,
@@ -78,5 +85,6 @@ export function toScreenData(view: TodayView, progress: HeroProgress, team: Scre
       streakWeeks: progress.streakWeeks,
     },
     team,
+    upcomingExpenses,
   };
 }

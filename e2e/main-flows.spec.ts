@@ -105,6 +105,23 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.getByLabel("Add the other parent").filter({ visible: true }).fill("Sam");
   await page.getByRole("button", { name: "Add", exact: true }).last().click();
   await expect(page.getByText(/Added Sam/).filter({ visible: true })).toBeVisible();
+
+  // Money: log an expense, see the balance, settle up, download.
+  await nav.getByRole("link", { name: "Money" }).click();
+  await page.getByRole("link", { name: "Add expense" }).click();
+  await page.getByRole("button", { name: "$45" }).click();
+  await page.getByText("Activity", { exact: true }).filter({ visible: true }).click();
+  await page.getByText("Mia", { exact: true }).filter({ visible: true }).click();
+  await page.getByLabel("Description (optional)").filter({ visible: true }).fill("Hockey sign-up");
+  await page.getByRole("button", { name: "Add expense" }).click();
+  await expect(page.getByText("Expense added.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sam owes you $22.50" })).toBeVisible();
+  await page.getByRole("link", { name: "Record a settle-up" }).click();
+  await page.getByRole("button", { name: "Record settle-up" }).click();
+  await expect(page.getByRole("heading", { name: "All square" })).toBeVisible();
+  const expenses = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download CSV" }).click();
+  expect((await expenses).suggestedFilename()).toMatch(/^copaire-expenses-.*\.csv$/);
 });
 
 test("the calendar month view and empty states read kindly", async ({ page }) => {
