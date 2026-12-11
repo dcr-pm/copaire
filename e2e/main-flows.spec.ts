@@ -124,6 +124,8 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.getByText("Mia", { exact: true }).filter({ visible: true }).click();
   await page.getByLabel("Description (optional)").filter({ visible: true }).fill("Hockey sign-up");
   await page.getByRole("button", { name: "Add expense" }).click();
+  await page.waitForTimeout(3000);
+  console.log("DEBUG money:", page.url(), (await page.locator("main").innerText()).slice(0, 600));
   await expect(page.getByText("Expense added.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sam owes you $22.50" })).toBeVisible();
   await page.getByRole("link", { name: "Record a settle-up" }).click();
