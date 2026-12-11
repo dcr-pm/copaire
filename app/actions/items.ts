@@ -70,7 +70,7 @@ export async function saveItem(_prev: ItemFormState, formData: FormData): Promis
 }
 
 export async function markOccurrenceDone(key: string): Promise<ActionResult<string>> {
-  const result = await attempt(async () => markItemDone(await requireHousehold(), key));
+  const result = await attempt(async () => (await markItemDone(await requireHousehold(), key)).id);
   refresh();
   return result;
 }

@@ -5,15 +5,21 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { markDoneAction } from "@/app/actions/today";
 import { signOut } from "@/app/actions/auth";
 import { Button, buttonClass } from "@/components/ui/button";
-import { CheckIcon, RepeatIcon } from "@/components/ui/icons";
+import { CalendarIcon, CheckIcon, ListIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
-import { Garden } from "@/components/garden";
-import { Pip } from "@/components/pip";
+import { GoalRing } from "@/components/goal-ring";
+import { goalLine } from "@/lib/team";
+import { HeroCard } from "@/components/hero-card";
+import { PLANNED_XP_LABEL } from "@/lib/xp";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
+import { CareTimer, type CareTimerData } from "./care-timer";
 import { UndoToast, type Toast } from "./undo-toast";
 
-export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: boolean }) {
+const iconLink =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface text-foreground";
+
+export function TodayScreen({ data, justAdded, care }: { data: ScreenData; justAdded: boolean; care: CareTimerData }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -31,7 +37,6 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
   }, []);
 
   const left = data.items.filter((i) => !i.done && !i.skipped).length;
-  const doneCount = data.items.filter((i) => i.done).length + data.alsoDone.length;
   const headline =
     data.items.length === 0
       ? "A quiet day so far"
@@ -42,17 +47,35 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
   return (
     <>
       <header className="flex items-center gap-3">
-        <Pip mood={data.items.length > 0 && left === 0 ? "happy" : "idle"} size={56} hopKey={hopKey} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-muted">{data.dateLabel}</p>
-          <h1 className="text-2xl leading-tight">{headline}</h1>
+          <h1 className="truncate text-2xl leading-tight">Hi {data.myName}</h1>
         </div>
-        <Link href="/items/new" className={buttonClass("primary", "shrink-0 px-4 text-sm")}>
+        <Link href="/calendar" aria-label="Calendar" className={iconLink}>
+          <CalendarIcon className="h-5 w-5" />
+        </Link>
+        <Link href="/log" aria-label="Effort log" className={iconLink}>
+          <ListIcon className="h-5 w-5" />
+        </Link>
+        <Link href="/items/new" className={buttonClass("primary", "min-h-11 shrink-0 px-3 text-sm")}>
           Add item
         </Link>
       </header>
 
-      <Garden done={doneCount} total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length} />
+      <HeroCard
+        progress={data.progress}
+        line={headline}
+        mood={data.items.length > 0 && left === 0 ? "happy" : "idle"}
+        hopKey={hopKey}
+      />
+
+      <Link href="/scores" className="flex items-center gap-4 rounded-3xl bg-surface px-4 py-3.5">
+        <GoalRing progress={data.team.progress} />
+        <span className="flex flex-col">
+          <span className="font-extrabold">Family goal this week</span>
+          <span className="text-sm text-muted">{goalLine(data.team.done, data.team.goal)}</span>
+        </span>
+      </Link>
 
       {justAdded ? <Notice>Item added.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -102,11 +125,13 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         </section>
       ) : null}
 
+      <CareTimer data={care} kids={data.children} />
+
       <section aria-labelledby="upcoming-heading" className="flex flex-col gap-2">
         <h2 id="upcoming-heading" className="text-lg">
           Coming up
         </h2>
-        {data.upcoming.length === 0 ? (
+        {data.upcoming.length === 0 && data.upcomingExpenses.length === 0 ? (
           <p className="text-muted">Nothing else planned yet.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border rounded-3xl bg-surface">
@@ -127,6 +152,21 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
                   <br />
                   {item.time}
                 </span>
+                </Link>
+              </li>
+            ))}
+            {data.upcomingExpenses.map((e) => (
+              <li key={e.id}>
+                <Link href={`/money/${e.id}`} className="flex items-baseline justify-between gap-3 px-4 py-3">
+                  <span className="flex flex-col">
+                    <span className="font-bold">
+                      {e.what} due{e.children ? <span className="font-normal text-muted"> · {e.children}</span> : null}
+                    </span>
+                    <span className="text-sm text-muted">
+                      Expense · {e.amount} · {e.paidBy}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right text-sm text-muted">{e.day}</span>
                 </Link>
               </li>
             ))}
@@ -186,7 +226,7 @@ function ItemCard({
   const markDone = () =>
     startTransition(async () => {
       const result = await markDoneAction(item.id);
-      if (result.ok) onDone({ completionId: result.value, message: `${item.what} marked done` });
+      if (result.ok) onDone({ completionId: result.value.id, message: `Marked done · +${result.value.xp} XP` });
       else onError(result.error);
     });
 
@@ -215,6 +255,9 @@ function ItemCard({
           {[item.children, item.responsible].filter(Boolean).join(" · ")}
         </span>
         {item.note ? <span className="text-sm text-muted">{item.note}</span> : null}
+        {!item.done && !item.skipped ? (
+          <span className="text-xs font-bold text-muted">{PLANNED_XP_LABEL}</span>
+        ) : null}
         {item.done ? (
           <span className="text-sm font-bold text-accent">
             Done by {item.done.by === "You" ? "you" : item.done.by} at {item.done.at}

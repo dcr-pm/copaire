@@ -81,3 +81,50 @@ export function ChevronIcon({ className = "h-5 w-5", dir = "right" }: IconProps 
     </Svg>
   );
 }
+
+export function FlameIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z" />
+    </Svg>
+  );
+}
+
+export function TrophyIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
+      <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+    </Svg>
+  );
+}
+
+export function MoneyIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x="2" y="6" width="20" height="13" rx="3" />
+      <circle cx="12" cy="12.5" r="2.5" />
+      <path d="M6 10v5M18 10v5" />
+    </Svg>
+  );
+}
+
+export function MedalIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="9" r="6" />
+      <path d="M8.5 14L7 22l5-3 5 3-1.5-8" />
+    </Svg>
+  );
+}
+
+export function PeopleIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M17 14c2.5 0 4.2 1.6 4.6 4.5" />
+    </Svg>
+  );
+}

@@ -1,13 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { markItemDone, quickAdd, undoCompletion } from "@/lib/data/completions";
+import { markItemDone, quickAdd, undoCompletion, type Recorded } from "@/lib/data/completions";
 import { requireHousehold } from "@/lib/data/household";
 import { UserFacingError } from "@/lib/data/types";
 import { parseQuickAdd } from "@/lib/validation";
 import { attempt, type ActionResult } from "./result";
 
-export async function markDoneAction(itemId: string): Promise<ActionResult<string>> {
+export async function markDoneAction(itemId: string): Promise<ActionResult<Recorded>> {
   const result = await attempt(async () => markItemDone(await requireHousehold(), itemId));
   refresh();
   return result;
@@ -17,7 +17,7 @@ export async function quickAddAction(input: {
   category: string;
   childIds: string[];
   note: string;
-}): Promise<ActionResult<string>> {
+}): Promise<ActionResult<Recorded>> {
   const result = await attempt(async () => {
     const household = await requireHousehold();
     const parsed = parseQuickAdd(input, { childIds: household.children.map((c) => c.id) });

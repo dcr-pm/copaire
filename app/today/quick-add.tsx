@@ -36,7 +36,7 @@ export function QuickAdd({
   const save = (key: CategoryKey, label: string, childIds: string[]) =>
     startTransition(async () => {
       const result = await quickAddAction({ category: key, childIds, note });
-      if (result.ok) onSaved({ completionId: result.value, message: `${label} logged` });
+      if (result.ok) onSaved({ completionId: result.value.id, message: `${label} logged · +${result.value.xp} XP` });
       else {
         onError(result.error);
         onClose();

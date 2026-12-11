@@ -1,8 +1,57 @@
 # Progress
 
+## Milestone 2.5: game layer and expenses
+
+Status: built on branch `milestone-2.5`, waiting for the owner to apply the migration and try it. Checks pass locally.
+
+### Done
+
+- SPEC.md: Milestone 2.5 section, new PR-3, PR-6 and PR-10 wording, 2.5 in the milestones list. Milestone 3 gains "invite the other parent to join". CLAUDE.md product rules updated to match.
+- Database migration `20261211000000_milestone2_5_game_and_money.sql` (additive): game settings on `family` and `member`, and new tables `expense`, `settlement`, `badge_award`, `care_session`. Row-level security on each, with cross-family tests (`tests/db/milestone2_5.test.ts`).
+- XP and levels (`lib/xp.ts`): worked out from completions when a screen is drawn, never stored. Today has a hero card with Pip, level, XP bar and streak; items show "+10 XP, +5 on time"; marking done says "Marked done · +15 XP".
+- New bottom bar: Today, Scores, Money, Awards, Family. Calendar and the effort log open from Today's header; the recap opens from Scores.
+- Same team (`lib/team.ts`): family goal ring on Today; Scores shows the goal, this week by category, family streak and goals hit in the last 8 weeks.
+- Awards (`lib/badges.ts`): 12 private badges with progress or earned date; level card; how XP works.
+- Money (`lib/money.ts`): add, change and remove expenses, balance from the split, settle-ups, month view, CSV download, upcoming expenses in Today's "Coming up".
+- Care time timer: start and stop on Today, private weekly total, each session in the effort log, print view and CSV.
+- Head-to-head (`lib/h2h.ts`): points, who leads, season record, side-by-side stats, weekly awards and demerits. Hidden until both parents have their own accounts and switch it on.
+- Family > Game settings: friendly competition, demerits, late window, split, weekly goal.
+
+### How to check it
+
+1. Run "Apply database migrations" on the `milestone-2.5` branch (GitHub > Actions).
+2. Open the branch preview. Today: hero card, family goal ring, "+10 XP, +5 on time" on items, care time card.
+3. Mark something done: "Marked done · +15 XP". The XP bar and goal ring move.
+4. Scores: Same team numbers; Head-to-head explains it's off and that the other parent needs an account.
+5. Awards: badges with progress, for example "1 of 10".
+6. Money: add a $45 expense paid by you; the card says the other parent owes you half. Record a settle-up; it says "All square".
+7. Family: game settings save; changing the split only affects new expenses.
+
+### Next
+
+- Owner tries the preview, then milestone 3 (share link, plus inviting the other parent).
+
+### Decisions
+
+| Decision | Why |
+| --- | --- |
+| CLAUDE.md product rules updated to match the new PR-3 and PR-6 | The old wording banned all scores and side-by-side totals, which would block head-to-head. |
+| Head-to-head waits for a real second account | Owner's answer, 2026-12-11. A placeholder can't opt in or record anything, so the database refuses switching it on for one. |
+| Level names: Just starting, Finding the rhythm, Showing up, Getting it done, In the groove, Dependable, Steady hands, Rock solid, Anchor, Keystone, then Keystone 2, 3 and so on | Proposed to the owner; the spec named only 7 and 8. |
+| The on-time bonus applies to every planned item; demerits only to pick-ups, drop-offs, appointments, school events and activities | XP-1 says "+5 on time" for planned items; DEM-2 limits lateness to timed categories. |
+| Lateness goes by when "Mark done" was tapped; no disputes in 2.5 | Proposed to the owner. Demerits can be switched off. The demerit line says "marked done 18 min after", which is what is known. |
+| Each expense keeps the split from when it was logged | EXP-3: a split change applies from that date forward. |
+| Expenses dated in the future show as upcoming and count toward the balance from their date | Lets "Hockey sign-up fee due" sit in Coming up without changing today's balance. |
+| Expenses CSV "Note" column says "edited" when an expense was changed | Expenses have one description field, used for "What". |
+| Badge earned dates are stored when Copaire first sees the badge reached (on Today or Awards) | Server time, stored once (AWD-4). Badges reached before 2.5 get the date of the first visit. |
+| Care time earns no XP and doesn't count toward the family goal | Keeps the timer from being gamed; proposed to the owner. |
+| Care sessions are readable by the family as log entries; totals show only to their parent and in head-to-head | Matches the earlier decision that each session is a factual log entry. |
+| Head-to-head season counts full weeks after both parents last switched it on | H2H-5. Switching off and on starts a new season; no history table needed. |
+| Today's family garden is replaced by the goal ring | Matches the mockup; the garden component stays in the code. |
+
 ## Milestone 2: Calendar, log and recap
 
-Status: built on branch `claude/project-thread-p9isg7` (on top of the design refresh), checks pass locally, not pushed yet. Waiting for the owner's go-ahead to push, open a pull request, and apply the new database migration.
+Status: done. Merged into `main` as pull request 3 on 2026-12-10 (with the design refresh), and its migration is applied.
 
 ### Done
 

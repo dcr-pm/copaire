@@ -2,7 +2,25 @@ import "server-only";
 import { getSession } from "./session";
 import { UserFacingError, type Child, type Household, type Member } from "./types";
 
-type MemberRow = { id: string; family_id: string; user_id: string | null; display_name: string };
+type MemberRow = {
+  id: string;
+  family_id: string;
+  user_id: string | null;
+  display_name: string;
+  competition_opt_in: boolean;
+  competition_since: string | null;
+};
+
+type FamilyRow = {
+  id: string;
+  time_zone: string;
+  weekly_goal: number;
+  late_window_minutes: number;
+  demerits_on: boolean;
+  expense_split_member_id: string | null;
+  expense_split_percent: number;
+  currency: string;
+};
 
 /**
  * The signed-in user's family, members and children.
@@ -16,14 +34,18 @@ export async function getHousehold(): Promise<Household | "signed-out" | "no-fam
   // Row-level security limits these reads to the user's own family.
   const { data: members, error } = await supabase
     .from("member")
-    .select("id, family_id, user_id, display_name")
+    .select("id, family_id, user_id, display_name, competition_opt_in, competition_since")
     .order("created_at");
   if (error) throw new Error("Could not load your family");
   const mine = (members as MemberRow[]).find((m) => m.user_id === userId);
   if (!mine) return "no-family";
 
   const [{ data: family, error: fErr }, { data: children, error: cErr }] = await Promise.all([
-    supabase.from("family").select("id, time_zone").eq("id", mine.family_id).single(),
+    supabase
+      .from("family")
+      .select("id, time_zone, weekly_goal, late_window_minutes, demerits_on, expense_split_member_id, expense_split_percent, currency")
+      .eq("id", mine.family_id)
+      .single<FamilyRow>(),
     supabase.from("child").select("id, name").eq("family_id", mine.family_id).order("created_at"),
   ]);
   if (fErr || cErr || !family) throw new Error("Could not load your family");
@@ -33,10 +55,20 @@ export async function getHousehold(): Promise<Household | "signed-out" | "no-fam
     displayName: m.display_name,
     isMe: m.user_id === userId,
     isPlaceholder: m.user_id === null,
+    competitionOptIn: m.competition_opt_in,
+    competitionSince: m.competition_since ? new Date(m.competition_since) : null,
   });
 
   return {
-    family: { id: family.id, timeZone: family.time_zone },
+    family: {
+      id: family.id,
+      timeZone: family.time_zone,
+      weeklyGoal: family.weekly_goal,
+      lateWindowMinutes: family.late_window_minutes,
+      demeritsOn: family.demerits_on,
+      expenseSplit: { memberId: family.expense_split_member_id, percent: family.expense_split_percent },
+      currency: family.currency,
+    },
     me: toMember(mine),
     members: (members as MemberRow[]).filter((m) => m.family_id === mine.family_id).map(toMember),
     children: (children ?? []) as Child[],

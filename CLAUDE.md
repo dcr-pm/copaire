@@ -53,8 +53,9 @@ This app holds information about families and children. Treat these as hard rule
 
 These come from `SPEC.md` and are easy to break by accident.
 
-- The effort log is factual. No points, scores or ratings attached to entries.
-- Never rank or compare one parent against the other. No leaderboards, winners, or side-by-side totals.
+- The effort log is factual. No points, scores or ratings attached to entries. XP, points, awards and demerits are worked out from completions, never stored on log entries, and never shown in the effort log, CSV, print view, recap or Family week.
+- Same team by default. Side-by-side scores, winners, weekly awards and demerits appear only in the head-to-head view, and only while both parents have friendly competition switched on. Everywhere else, never rank or compare one parent against the other.
+- Copaire records expenses but never moves money. No receipt photos.
 - The app must be fully useful to one parent alone.
 - Marking a planned item done is one tap.
 - Anything on the "Out of scope" list in `SPEC.md` stays out, even if it seems quick. If you think one of them is needed, ask first.

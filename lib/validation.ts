@@ -5,6 +5,7 @@
 import { isCategory, type CategoryKey } from "./categories";
 import { isWeekday, type Rule, type Weekday } from "./recurrence";
 import { isLocalDate, isValidTimeZone, localDate, zonedToUtc } from "./time";
+import { isExpenseCategory, parseAmount, type ExpenseCategory } from "./money";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -171,4 +172,86 @@ export function parseName(raw: unknown, what: "child" | "parent"): Result<string
   if (!name) return { ok: false, error: what === "child" ? "Add a first name or nickname." : "Add a name." };
   if (name.length > max) return { ok: false, error: `Keep the name under ${max} characters.` };
   return { ok: true, value: name };
+}
+
+export type GameSettings = {
+  weeklyGoal: number;
+  lateWindowMinutes: 5 | 10 | 15;
+  demeritsOn: boolean;
+  /** Your share of shared expenses, or null to leave it as it is (no other parent yet). */
+  mySplitPercent: 40 | 50 | 60 | null;
+};
+
+/** Family > Game settings (FAM-3). */
+export function parseGameSettings(raw: {
+  weeklyGoal: unknown;
+  lateWindowMinutes: unknown;
+  demeritsOn: unknown;
+  split?: unknown;
+}): Result<GameSettings> {
+  const goal = Number(clean(raw.weeklyGoal));
+  if (!Number.isInteger(goal) || goal < 1 || goal > 500) {
+    return { ok: false, error: "Enter a weekly family goal from 1 to 500." };
+  }
+  const late = Number(clean(raw.lateWindowMinutes));
+  if (late !== 5 && late !== 10 && late !== 15) {
+    return { ok: false, error: "Choose 5, 10 or 15 minutes for when something counts as late." };
+  }
+  const split = raw.split == null || raw.split === "" ? null : Number(clean(raw.split));
+  if (split !== null && split !== 40 && split !== 50 && split !== 60) {
+    return { ok: false, error: "Choose how to split shared expenses." };
+  }
+  return {
+    ok: true,
+    value: { weeklyGoal: goal, lateWindowMinutes: late, demeritsOn: raw.demeritsOn === "on", mySplitPercent: split },
+  };
+}
+
+export type ExpenseInput = {
+  amountCents: number;
+  category: ExpenseCategory;
+  childIds: string[];
+  paidBy: string;
+  spentOn: string;
+  description: string | null;
+};
+
+const MAX_DESCRIPTION = 80;
+
+/** Money > Add expense (EXP-1). */
+export function parseExpense(
+  raw: { amount: unknown; category: unknown; childIds: unknown[]; paidBy: unknown; spentOn: unknown; description: unknown },
+  ctx: { childIds: string[]; memberIds: string[] },
+): Result<ExpenseInput> {
+  const amountCents = parseAmount(raw.amount);
+  if (amountCents === null) return { ok: false, error: "Enter an amount, for example 45 or 45.50." };
+  if (!isExpenseCategory(raw.category)) return { ok: false, error: "Choose what it was for." };
+  const childIds = raw.childIds.filter((v): v is string => typeof v === "string");
+  if (childIds.length === 0) return { ok: false, error: "Choose which child this was for." };
+  if (childIds.some((id) => !ctx.childIds.includes(id))) {
+    return { ok: false, error: "One of those children is no longer in your family. Refresh and try again." };
+  }
+  if (typeof raw.paidBy !== "string" || !ctx.memberIds.includes(raw.paidBy)) {
+    return { ok: false, error: "Choose who paid." };
+  }
+  if (!isLocalDate(raw.spentOn)) return { ok: false, error: "Choose the date." };
+  const description = clean(raw.description);
+  if (description.length > MAX_DESCRIPTION) {
+    return { ok: false, error: `Keep the description under ${MAX_DESCRIPTION} characters.` };
+  }
+  return {
+    ok: true,
+    value: { amountCents, category: raw.category, childIds, paidBy: raw.paidBy, spentOn: raw.spentOn, description: description || null },
+  };
+}
+
+/** Money > Record a settle-up (EXP-4). */
+export function parseSettlement(
+  raw: { amount: unknown; direction: unknown; settledOn: unknown },
+): Result<{ amountCents: number; direction: "to-me" | "from-me"; settledOn: string }> {
+  const amountCents = parseAmount(raw.amount);
+  if (amountCents === null) return { ok: false, error: "Enter the amount that was paid back." };
+  if (raw.direction !== "to-me" && raw.direction !== "from-me") return { ok: false, error: "Choose who paid whom." };
+  if (!isLocalDate(raw.settledOn)) return { ok: false, error: "Choose the date." };
+  return { ok: true, value: { amountCents, direction: raw.direction, settledOn: raw.settledOn } };
 }

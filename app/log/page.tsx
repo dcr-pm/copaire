@@ -128,7 +128,7 @@ async function LogContent({ searchParams }: Pick<PageProps<"/log">, "searchParam
                       </span>
                       {r.note ? <span className="text-sm whitespace-pre-line">{r.note}</span> : null}
                     </div>
-                    {r.mine ? (
+                    {r.mine && r.kind === "done" ? (
                       <Link
                         href={`/log/${r.id}?from=${encodeURIComponent(here)}`}
                         className="min-h-11 shrink-0 content-center px-1 text-sm font-bold text-accent"

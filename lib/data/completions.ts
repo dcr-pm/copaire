@@ -1,6 +1,7 @@
 import "server-only";
 import type { CategoryKey } from "@/lib/categories";
 import { parseOccurrenceKey } from "@/lib/occurrences";
+import { entryXp, XP_QUICK_ADD } from "@/lib/xp";
 import { ensureItem } from "./items";
 import { getSession } from "./session";
 import { UserFacingError, type Household } from "./types";
@@ -8,11 +9,14 @@ import { UserFacingError, type Household } from "./types";
 /** How long after marking done the server still accepts an undo. A little longer than the button shows. */
 export const UNDO_GRACE_SECONDS = 30;
 
+/** A new entry and the XP it earned, for the confirmation. XP is never stored. */
+export type Recorded = { id: string; xp: number };
+
 /**
  * Records that the signed-in parent did a planned occurrence. The server sets the time.
  * `key` is an occurrence key, so a repeating item's occurrence is stored first if needed.
  */
-export async function markItemDone(household: Household, key: string): Promise<string> {
+export async function markItemDone(household: Household, key: string): Promise<Recorded> {
   const session = await getSession();
   if (!session) throw new Error("Signed out");
   const { supabase } = session;
@@ -39,21 +43,25 @@ export async function markItemDone(household: Household, key: string): Promise<s
       done_by_member_id: household.me.id,
       scheduled_for: item.starts_at,
     })
-    .select("id")
+    .select("id, done_at, scheduled_for, category")
     .single();
   if (error) {
     // Unique index on item_id: someone already marked it done.
     if (error.code === "23505") throw new UserFacingError("This was already marked done.");
     throw new Error("Could not mark done");
   }
-  return data.id;
+  const xp = entryXp(
+    { doneAt: new Date(data.done_at), scheduledFor: data.scheduled_for ? new Date(data.scheduled_for) : null, category: data.category },
+    household.family.lateWindowMinutes,
+  );
+  return { id: data.id, xp };
 }
 
 /** Logs something unplanned that the signed-in parent just did. */
 export async function quickAdd(
   household: Household,
   input: { category: CategoryKey; childIds: string[]; note: string | null },
-): Promise<string> {
+): Promise<Recorded> {
   const session = await getSession();
   if (!session) throw new Error("Signed out");
   const { data, error } = await session.supabase
@@ -69,7 +77,7 @@ export async function quickAdd(
     .select("id")
     .single();
   if (error) throw new Error("Could not save");
-  return data.id;
+  return { id: data.id, xp: XP_QUICK_ADD };
 }
 
 /** Removes a completion the signed-in parent just recorded. */
