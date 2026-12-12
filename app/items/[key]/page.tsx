@@ -109,7 +109,7 @@ async function ItemContent({ params, searchParams }: Pick<PageProps<"/items/[key
         repeats={occ.repeats !== null}
         returnTo={back}
         entryHref={
-          occ.completion?.mine ? `/log/${occ.completion.id}?from=${encodeURIComponent(here)}` : null
+          occ.completion ? `/log/${occ.completion.id}?from=${encodeURIComponent(here)}` : null
         }
       />
     </>

@@ -98,15 +98,13 @@ export function TodayScreen({ data, notice }: { data: ScreenData; notice: string
                     {c.note ? ` · ${c.note}` : ""}
                   </span>
                 </div>
-                {c.mine ? (
-                  <Link
-                    href={`/log/${c.id}?from=/today`}
-                    className="min-h-11 shrink-0 content-center px-1 text-sm font-bold text-accent"
-                    aria-label={`Edit ${c.what}`}
-                  >
-                    Edit
-                  </Link>
-                ) : null}
+                <Link
+                  href={`/log/${c.id}?from=/today`}
+                  className="min-h-11 shrink-0 content-center px-1 text-sm font-bold text-accent"
+                  aria-label={`Edit ${c.what}`}
+                >
+                  Edit
+                </Link>
               </li>
             ))}
           </ul>

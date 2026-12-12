@@ -19,7 +19,7 @@ export function ItemActions({
   skipped: boolean;
   repeats: boolean;
   returnTo: string;
-  /** Your own log entry for this item, when you marked it done. */
+  /** The log entry for this item, once it is done. */
   entryHref: string | null;
 }) {
   const [pending, startTransition] = useTransition();
@@ -50,9 +50,7 @@ export function ItemActions({
         <Link href={entryHref} className={buttonClass("secondary")}>
           Change or delete the entry
         </Link>
-      ) : (
-        <p className="text-sm text-muted">Only the parent who marked this done can change its entry.</p>
-      )}
+      ) : null}
 
       {!confirming ? (
         <Button variant="quiet" className="self-center text-danger" onClick={() => setConfirming(true)}>

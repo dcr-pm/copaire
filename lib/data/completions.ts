@@ -8,6 +8,8 @@ import { UserFacingError, type Household } from "./types";
 /** How long after marking done the server still accepts an undo. A little longer than the button shows. */
 export const UNDO_GRACE_SECONDS = 30;
 
+const ENTRY_GONE = "That entry no longer exists. Refresh the page to see the latest.";
+
 /**
  * Records that the signed-in parent did a planned occurrence. The server sets the time.
  * `key` is an occurrence key, so a repeating item's occurrence is stored first if needed.
@@ -89,7 +91,10 @@ export async function undoCompletion(household: Household, completionId: string)
   if (!data || data.length === 0) throw new UserFacingError("It is too late to undo this one.");
 }
 
-/** Changes what, for whom, or the note on one of your own entries. The time never changes. */
+/**
+ * Changes what, for whom, or the note on any entry in the family's log. Either parent can.
+ * Who did it and when never change; the database records who edited it.
+ */
 export async function editCompletion(
   household: Household,
   completionId: string,
@@ -97,18 +102,17 @@ export async function editCompletion(
 ): Promise<void> {
   const session = await getSession();
   if (!session) throw new Error("Signed out");
-  // Row-level security also limits edits to the person who recorded it.
   const { data, error } = await session.supabase
     .from("completion")
     .update({ category: input.category, child_ids: input.childIds, note: input.note })
     .eq("id", completionId)
-    .eq("done_by_member_id", household.me.id)
+    .eq("family_id", household.family.id)
     .select("id");
   if (error) throw new Error("Could not save entry");
-  if (!data || data.length === 0) throw new UserFacingError("Only the person who did this can change it.");
+  if (!data || data.length === 0) throw new UserFacingError(ENTRY_GONE);
 }
 
-/** Removes one of your own entries from the log. A planned item it belonged to shows as not done again. */
+/** Deletes an entry from the family's log. A planned item it belonged to shows as not done again. */
 export async function removeCompletion(household: Household, completionId: string): Promise<void> {
   const session = await getSession();
   if (!session) throw new Error("Signed out");
@@ -116,8 +120,8 @@ export async function removeCompletion(household: Household, completionId: strin
     .from("completion")
     .delete()
     .eq("id", completionId)
-    .eq("done_by_member_id", household.me.id)
+    .eq("family_id", household.family.id)
     .select("id");
-  if (error) throw new Error("Could not remove entry");
-  if (!data || data.length === 0) throw new UserFacingError("Only the person who did this can remove it.");
+  if (error) throw new Error("Could not delete entry");
+  if (!data || data.length === 0) throw new UserFacingError(ENTRY_GONE);
 }

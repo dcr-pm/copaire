@@ -20,7 +20,7 @@ export type ScreenData = {
   dateLabel: string;
   myName: string;
   items: ScreenItem[];
-  alsoDone: { id: string; what: string; children: string; by: string; at: string; note: string | null; mine: boolean }[];
+  alsoDone: { id: string; what: string; children: string; by: string; at: string; note: string | null }[];
   upcoming: ScreenItem[];
   children: { id: string; name: string }[];
 };
@@ -62,7 +62,6 @@ export function toScreenData(view: TodayView): ScreenData {
       by: who(c.doneBy, "Someone"),
       at: formatTime(c.doneAt, tz),
       note: c.note,
-      mine: c.mine,
     })),
     upcoming: view.upcoming.map(toItem),
     children: view.household.children,

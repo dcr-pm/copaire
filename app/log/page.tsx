@@ -124,19 +124,17 @@ async function LogContent({ searchParams }: Pick<PageProps<"/log">, "searchParam
                       <span className="text-sm text-muted">
                         {r.by} at {r.doneTime}
                         {r.scheduled ? ` · planned for ${r.scheduled}` : ""}
-                        {r.edited ? " · edited" : ""}
+                        {r.editedLabel ? ` · ${r.editedLabel}` : ""}
                       </span>
                       {r.note ? <span className="text-sm whitespace-pre-line">{r.note}</span> : null}
                     </div>
-                    {r.mine ? (
-                      <Link
-                        href={`/log/${r.id}?from=${encodeURIComponent(here)}`}
-                        className="min-h-11 shrink-0 content-center px-1 text-sm font-bold text-accent"
-                        aria-label={`Edit ${r.what}`}
-                      >
-                        Edit
-                      </Link>
-                    ) : null}
+                    <Link
+                      href={`/log/${r.id}?from=${encodeURIComponent(here)}`}
+                      className="min-h-11 shrink-0 content-center px-1 text-sm font-bold text-accent"
+                      aria-label={`Edit ${r.what}`}
+                    >
+                      Edit
+                    </Link>
                   </li>
                 ))}
               </ul>
