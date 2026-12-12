@@ -58,6 +58,7 @@ async function ItemContent({ params, searchParams }: Pick<PageProps<"/items/[key
       </div>
 
       {sp.saved === "1" ? <Notice>Changes saved.</Notice> : null}
+      {sp.removed === "1" ? <Notice>Entry deleted. This item shows as not done again.</Notice> : null}
 
       <article className="flex flex-col gap-4 rounded-3xl bg-surface p-5">
         <div className="flex flex-col gap-1">
@@ -107,6 +108,9 @@ async function ItemContent({ params, searchParams }: Pick<PageProps<"/items/[key
         skipped={occ.status === "skipped"}
         repeats={occ.repeats !== null}
         returnTo={back}
+        entryHref={
+          occ.completion ? `/log/${occ.completion.id}?from=${encodeURIComponent(here)}` : null
+        }
       />
     </>
   );

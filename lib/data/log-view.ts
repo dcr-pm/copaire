@@ -16,6 +16,8 @@ export type LogRow = {
   scheduled: string | null;
   note: string | null;
   edited: boolean;
+  /** "edited", or "edited by Sam" when the other parent changed it. */
+  editedLabel: string | null;
   mine: boolean;
 };
 
@@ -39,6 +41,11 @@ export function toLogRows(entries: LogEntry[], timeZone: string, opts: { youLabe
           : null,
       note: e.note,
       edited: e.edited,
+      editedLabel: !e.edited
+        ? null
+        : e.editedBy
+          ? `edited by ${opts.youLabel && e.editedBy.isMe ? "you" : e.editedBy.displayName}`
+          : "edited",
       mine: e.mine,
     };
   });

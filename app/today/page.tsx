@@ -28,5 +28,13 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
   const [view, params] = await Promise.all([getTodayView(household), searchParams]);
-  return <TodayScreen data={toScreenData(view)} justAdded={params.added === "1"} />;
+  const notice =
+    params.added === "1"
+      ? "Item added."
+      : params.saved === "1"
+        ? "Changes saved."
+        : params.removed === "1"
+          ? "Deleted."
+          : null;
+  return <TodayScreen data={toScreenData(view)} notice={notice} />;
 }

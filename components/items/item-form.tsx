@@ -25,7 +25,7 @@ export type ItemFormValues = {
 
 /**
  * Add or change an item. For an occurrence of a repeating item, the person first
- * chooses "This one" or "This and future ones"; repeat days can only change for the latter.
+ * chooses "This one only" or "This and following ones"; repeat days can only change for the latter.
  */
 export function ItemForm({
   mode,
@@ -63,10 +63,10 @@ export function ItemForm({
           <p className="font-bold">This item repeats. Change:</p>
           <div className="grid grid-cols-2 gap-2">
             <Chip type="radio" name="scope" value="one" checked={scope === "one"} onChange={() => setScope("one")}>
-              This one
+              This one only
             </Chip>
             <Chip type="radio" name="scope" value="future" checked={scope === "future"} onChange={() => setScope("future")}>
-              This and future ones
+              This and following ones
             </Chip>
           </div>
         </fieldset>

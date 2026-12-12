@@ -63,7 +63,7 @@ export function EntryForm({
       {removeError ? <Notice tone="error">{removeError}</Notice> : null}
       {confirm ? (
         <div className="flex flex-col gap-2 rounded-3xl border-2 border-border bg-surface p-4">
-          <p className="font-bold">Remove this entry from the log?</p>
+          <p className="font-bold">Delete this entry from the log?</p>
           <p className="text-sm text-muted">If it was a planned item, it will show as not done again.</p>
           <Button
             variant="secondary"
@@ -75,7 +75,7 @@ export function EntryForm({
               })
             }
           >
-            {removing ? "Removing…" : "Remove entry"}
+            {removing ? "Deleting…" : "Delete entry"}
           </Button>
           <Button variant="quiet" onClick={() => setConfirm(false)}>
             Keep it
@@ -83,7 +83,7 @@ export function EntryForm({
         </div>
       ) : (
         <Button variant="quiet" className="self-center text-danger" onClick={() => setConfirm(true)}>
-          Remove entry
+          Delete entry
         </Button>
       )}
     </div>
