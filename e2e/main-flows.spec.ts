@@ -43,8 +43,8 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
 
   // Next week it is planned again. Skip that one.
   await nav.getByRole("link", { name: "Calendar" }).click();
-  await page.getByRole("link", { name: "Later" }).click();
-  await page.getByRole("link", { name: /School pick-up/ }).first().click();
+  await page.getByRole("link", { name: "Later" }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: /School pick-up/ }).filter({ visible: true }).first().click();
   await expect(page.getByText("Planned", { exact: true }).filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Skip this one" }).click();
   await expect(page.getByText("Skipped", { exact: true }).filter({ visible: true })).toBeVisible();
@@ -56,7 +56,7 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.").filter({ visible: true })).toBeVisible();
   // Skipped one keeps its skip; the week after moves to the new time.
-  await page.getByRole("link", { name: "Later" }).click();
+  await page.getByRole("link", { name: "Later" }).filter({ visible: true }).click();
   await expect(page.getByText("10:15 p.m.").filter({ visible: true }).first()).toBeVisible();
 
   // The effort log has the entry. Edit its note.
