@@ -1,5 +1,24 @@
 # Progress
 
+## Install on a phone (progressive web app)
+
+Status: built on branch `claude/pwa-install`, pull request open. Checks pass locally.
+
+### Done
+
+- Review fixes: the full date shows on Today at phone width; heading styles moved into Tailwind's base layer so `font-bold` on a heading works again; the Undo button uses a colour token (`--on-sun`).
+- App manifest (`app/manifest.ts`): name, Pip icons (normal and maskable), colours, opens at `/today`, full screen.
+- Icons in `public/icons`, drawn by `scripts/make-icons.mjs`.
+- iPhone tags: home-screen title, `apple-touch-icon`, full-screen tags, and `viewport-fit=cover` so the bottom bar clears the home indicator.
+- Service worker (`public/sw.js`): shows a friendly offline page (`public/offline.html`) when there is no connection. It stores no family data; every screen still loads from the server. Registered in production only.
+- The proxy lets the manifest, service worker and offline page through without sign-in.
+- Sign in with a code: after the email is sent, you can type the code from the email instead of opening the link. This is for iPhone, where an app opened from the home screen keeps its own sign-in, separate from Safari, so the link signs in Safari rather than the app.
+
+### Known limits
+
+- The code only works if the sign-in email contains it. Supabase's built-in sender uses a fixed email; editing it to show the code (`{{ .Token }}`) needs the custom email sender that is already planned before the five test parents. Until then, on iPhone, use Copaire in Safari or sign in before adding it to the home screen, and check whether the app keeps you signed in.
+- Android: Chrome and the installed app share sign-in, so the email link works.
+
 ## Milestone 2: Calendar, log and recap
 
 Status: built on branch `claude/project-thread-p9isg7` (on top of the design refresh), checks pass locally, not pushed yet. Waiting for the owner's go-ahead to push, open a pull request, and apply the new database migration.

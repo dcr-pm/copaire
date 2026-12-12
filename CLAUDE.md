@@ -86,6 +86,7 @@ Run these in a terminal, in the project folder.
 - Lint: `npm run lint`
 - Test: `npm test`
 - Browser tests (needs the local preview running): `npm run e2e`
+- Redraw the app icons: `CHROME_PATH=/path/to/chrome node scripts/make-icons.mjs` (CHROME_PATH is optional)
 - Create a migration: `npx supabase migration new short_name` (then edit the new file in `supabase/migrations`)
 - Apply migrations: push to `main`, or GitHub > Actions > "Apply database migrations" > Run workflow
 - Local preview (needs Docker Desktop): `npm run local:start`, then `npm run local:env`, then `npm run dev`. Sign-in emails appear at http://127.0.0.1:54324. Stop with `npm run local:stop`.

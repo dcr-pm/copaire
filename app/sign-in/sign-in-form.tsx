@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendMagicLink, type SignInState } from "@/app/actions/auth";
+import { sendMagicLink, verifySignInCode, type CodeState, type SignInState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -22,6 +22,7 @@ export function SignInForm({ linkError }: { linkError: boolean }) {
             {pending ? "Sending…" : "Send the link again"}
           </Button>
         </form>
+        <CodeForm email={state.email} />
       </div>
     );
   }
@@ -37,6 +38,27 @@ export function SignInForm({ linkError }: { linkError: boolean }) {
       </Field>
       <Button type="submit" disabled={pending}>
         {pending ? "Sending…" : "Send sign-in link"}
+      </Button>
+    </form>
+  );
+}
+
+/** For the installed app on iPhone, where the email link opens in Safari instead of the app. */
+function CodeForm({ email }: { email: string }) {
+  const [state, action, pending] = useActionState<CodeState, FormData>(verifySignInCode, { error: null });
+  return (
+    <form action={action} className="flex flex-col gap-3 rounded-3xl bg-surface p-4">
+      <p className="text-sm text-muted">
+        Using Copaire from your home screen on an iPhone? The link opens in Safari instead. If the email shows a
+        code, enter it here to sign in inside the app.
+      </p>
+      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+      <input type="hidden" name="email" value={email} />
+      <Field label="Code from the email">
+        <Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={12} required />
+      </Field>
+      <Button type="submit" variant="secondary" disabled={pending}>
+        {pending ? "Checking…" : "Sign in with code"}
       </Button>
     </form>
   );

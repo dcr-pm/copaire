@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { guestSignInEnabled } from "@/lib/supabase/env";
-import { parseEmail } from "@/lib/validation";
+import { parseEmail, parseSignInCode } from "@/lib/validation";
 
 export type SignInState = { status: "idle" } | { status: "sent"; email: string } | { status: "error"; error: string };
 
@@ -32,6 +32,32 @@ export async function sendMagicLink(_prev: SignInState, formData: FormData): Pro
     return { status: "error", error: "Sign-in is not available right now. Try again in a few minutes." };
   }
   return { status: "sent", email: parsed.value };
+}
+
+export type CodeState = { error: string | null };
+
+/**
+ * Signs in with the code from the sign-in email instead of the link.
+ * Needed on iPhone when Copaire is opened from the home screen: there the link opens in Safari,
+ * which keeps its own sign-in, separate from the installed app.
+ */
+export async function verifySignInCode(_prev: CodeState, formData: FormData): Promise<CodeState> {
+  const email = parseEmail(formData.get("email"));
+  if (!email.ok) return { error: email.error };
+  const code = parseSignInCode(formData.get("code"));
+  if (!code.ok) return { error: code.error };
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({ email: email.value, token: code.value, type: "email" });
+    if (error) {
+      if (error.status === 429) return { error: "Too many tries. Wait a few minutes, then try again." };
+      return { error: "That code did not work. It may have expired. Check it, or send a new email." };
+    }
+  } catch {
+    return { error: "Sign-in is not available right now. Try again in a few minutes." };
+  }
+  redirect("/today");
 }
 
 export async function signOut(): Promise<void> {
