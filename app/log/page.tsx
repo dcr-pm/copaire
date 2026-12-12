@@ -87,7 +87,7 @@ async function LogContent({ searchParams }: Pick<PageProps<"/log">, "searchParam
       />
 
       {params.saved === "1" ? <Notice>Entry saved.</Notice> : null}
-      {params.removed === "1" ? <Notice>Entry removed.</Notice> : null}
+      {params.removed === "1" ? <Notice>Entry deleted.</Notice> : null}
 
       <div className="flex flex-col gap-1">
         <p className="font-bold">{describeRange(f.from, f.to)}</p>

@@ -169,7 +169,7 @@ export function parseQuickAdd(
   return { ok: true, value: { category: raw.category, childIds, note: note || null } };
 }
 
-/** "This one" or "This and future ones". Anything else means this one, the safer choice. */
+/** "This one only" or "This and following ones". Anything else means this one, the safer choice. */
 export function parseScope(raw: unknown): "one" | "future" {
   return raw === "future" ? "future" : "one";
 }

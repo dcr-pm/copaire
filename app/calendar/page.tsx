@@ -49,7 +49,7 @@ async function CalendarContent({ searchParams }: Pick<PageProps<"/calendar">, "s
   const view = params.view === "month" ? "month" : "week";
 
   const notice =
-    params.added === "1" ? "Item added." : params.saved === "1" ? "Changes saved." : params.removed === "1" ? "Removed from the calendar." : null;
+    params.added === "1" ? "Item added." : params.saved === "1" ? "Changes saved." : params.removed === "1" ? "Deleted." : null;
 
   return (
     <>

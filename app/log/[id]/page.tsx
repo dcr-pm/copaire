@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
 import { getMyEntry } from "@/lib/data/log";
 import { formatLongDate, formatTime } from "@/lib/time";
+import { safeReturnPath } from "@/components/items/options";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EntryForm } from "./entry-form";
 
@@ -27,7 +28,7 @@ async function EntryContent({ params, searchParams }: Pick<PageProps<"/log/[id]"
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const entry = await getMyEntry(household, id);
   if (!entry) notFound();
-  const from = typeof sp.from === "string" && sp.from.startsWith("/log") && !sp.from.startsWith("//") ? sp.from : "/log";
+  const from = safeReturnPath(sp.from, "/log");
   const tz = household.family.timeZone;
 
   return (

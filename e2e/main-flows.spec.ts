@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Milestone 2 main flows, as one parent on a phone-sized screen:
  * set up, add a repeating item, mark it done, skip one, change future ones,
- * edit the log, export it, and read the recap.
+ * edit the log, export it, and read the recap. Then change and delete entries and items.
  */
 
 async function signUp(page: Page) {
@@ -51,7 +51,7 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
 
   // Change this and future ones: a new time from here on.
   await page.getByRole("link", { name: "Edit" }).click();
-  await page.getByText("This and future ones").filter({ visible: true }).click();
+  await page.getByText("This and following ones").filter({ visible: true }).click();
   await page.getByLabel("Time", { exact: true }).filter({ visible: true }).fill("22:15");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.").filter({ visible: true })).toBeVisible();
@@ -101,4 +101,50 @@ test("the calendar month view and empty states read kindly", async ({ page }) =>
   await expect(page.getByText("Nothing here yet.").filter({ visible: true })).toBeVisible();
   await page.goto("/recap");
   await expect(page.getByRole("heading", { name: "A fresh week" })).toBeVisible();
+});
+
+test("entries and items can be changed and deleted after they are added", async ({ page }) => {
+  await signUp(page);
+
+  // Something unplanned, logged from Today, then changed from Today.
+  await page.getByRole("button", { name: "+ Did something else" }).click();
+  await page.getByRole("button", { name: "Meal", exact: true }).click();
+  await page.getByRole("button", { name: "Save for Mia" }).click();
+  await expect(page.getByRole("heading", { name: "Also done today" })).toBeVisible();
+  await page.getByRole("link", { name: "Edit Meal" }).click();
+  await page.getByLabel("Note (optional)").filter({ visible: true }).fill("Pasta night");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.waitForURL("**/today**");
+  await expect(page.getByText("Changes saved.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/Pasta night/).filter({ visible: true })).toBeVisible();
+
+  // And deleted.
+  await page.getByRole("link", { name: "Edit Meal" }).click();
+  await page.getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("button", { name: "Delete entry" }).click();
+  await page.waitForURL("**/today**");
+  await expect(page.getByText("Deleted.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Also done today" })).toHaveCount(0);
+
+  // A planned item, marked done, then its entry deleted from the item itself.
+  await page.getByRole("link", { name: "Add item" }).first().click();
+  await page.getByText("Pick-up", { exact: true }).filter({ visible: true }).click();
+  await page.getByLabel("Name (optional)").filter({ visible: true }).fill("Swim club");
+  await page.getByLabel("Time", { exact: true }).filter({ visible: true }).fill("23:45");
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(page.getByRole("heading", { name: "Swim club" })).toBeVisible();
+  await page.getByRole("button", { name: "Mark done" }).click();
+  await expect(page.getByText(/Done by you at/).filter({ visible: true })).toBeVisible();
+  await page.getByRole("link", { name: /Swim club/ }).first().click();
+  await page.getByRole("link", { name: "Change or delete the entry" }).click();
+  await page.getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("button", { name: "Delete entry" }).click();
+  await expect(page.getByText(/Entry deleted/).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Planned", { exact: true }).filter({ visible: true })).toBeVisible();
+
+  // Then the item itself.
+  await page.getByRole("button", { name: "Delete item" }).click();
+  await page.getByRole("button", { name: "Delete item" }).click();
+  await expect(page.getByText("Deleted.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Swim club/ })).toHaveCount(0);
 });

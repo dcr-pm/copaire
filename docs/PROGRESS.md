@@ -1,8 +1,28 @@
 # Progress
 
+## Edit and delete entries (bug fix from live testing)
+
+Status: built on branch `claude/edit-delete-entries`, pull request open. No database change.
+
+The edit and delete screens existed, but they were hard to find: entries on Today had no Edit link, items on Today opened only from a small title link, and a done item said to go to the log to undo it.
+
+### Done
+
+- Today: each item card opens its details with a visible "Edit or delete" line. "Coming up" rows show an arrow. Entries under "Also done today" that you logged have an Edit link.
+- Item details: "Delete item" (was "Remove from calendar"). For a repeating item it asks "This one only" or "This and following ones". A done item links straight to its log entry ("Change or delete the entry").
+- Changing a repeating item uses the same two choices.
+- The entry screen returns to wherever you came from (Today, the item, or the log) and says "Delete entry".
+- Browser test for these paths.
+
+### Decisions
+
+- Only the parent who logged an entry can change or delete it. This keeps the effort log factual and was already enforced by the database. Planned items stay editable and deletable by either parent.
+- An entry's time still can't be changed: completion times come from the server.
+- Deleting a done item keeps its entry in the log, as before; the entry can be deleted separately if it didn't happen.
+
 ## Install on a phone (progressive web app)
 
-Status: built on branch `claude/pwa-install`, pull request open. Checks pass locally.
+Status: merged into main (#5).
 
 ### Done
 
