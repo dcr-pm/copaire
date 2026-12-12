@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
+import { getGame } from "@/lib/data/game";
 import { getTodayView } from "@/lib/data/today";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,6 +28,6 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
-  const [view, params] = await Promise.all([getTodayView(household), searchParams]);
-  return <TodayScreen data={toScreenData(view)} justAdded={params.added === "1"} />;
+  const [view, game, params] = await Promise.all([getTodayView(household), getGame(household), searchParams]);
+  return <TodayScreen data={toScreenData(view)} game={game} justAdded={params.added === "1"} />;
 }

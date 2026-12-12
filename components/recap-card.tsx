@@ -1,9 +1,10 @@
-import { MILESTONES } from "@/lib/recap";
+import type { Game } from "@/lib/data/game";
 import type { MyRecap } from "@/lib/data/recap-view";
+import { BadgeShelf, GardenLevelBar, GoalRing, goalLine } from "@/components/game";
 import { Pip } from "@/components/pip";
 
 /** The personal recap. Used on screen and in the print view, so they always match. */
-export function RecapCard({ recap, name }: { recap: MyRecap; name: string }) {
+export function RecapCard({ recap, name, game }: { recap: MyRecap; name: string; game?: Game }) {
   const max = Math.max(1, ...recap.byCategory.map((c) => c.count));
   const headline =
     recap.total === 0
@@ -83,28 +84,43 @@ export function RecapCard({ recap, name }: { recap: MyRecap; name: string }) {
         </section>
       </div>
 
-      <section aria-labelledby="milestones" className="flex flex-col gap-2 rounded-3xl bg-surface p-5">
-        <h2 id="milestones" className="text-lg">
-          Milestones
-        </h2>
-        <ol className="flex justify-between gap-1">
-          {MILESTONES.map((m) => {
-            const got = recap.reached.includes(m);
-            return (
-              <li key={m} className="flex flex-col items-center gap-1">
-                <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-full font-display font-semibold ${
-                    got ? "bg-leaf text-white" : "border-2 border-dashed border-border text-muted"
-                  }`}
-                >
-                  {m}
-                </span>
-                <span className="sr-only">{got ? "reached" : "not yet"}</span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
+      {game ? (
+        <>
+          {recap.isThisWeek ? (
+            <section aria-labelledby="goal" className="flex items-center gap-4 rounded-3xl bg-goal-soft p-5">
+              <span className="text-goal">
+                <GoalRing goal={game.goal} />
+              </span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h2 id="goal" className="text-lg">
+                  Your weekly goal
+                </h2>
+                <p className="text-sm">{goalLine(game.goal)}</p>
+                <p className="text-xs text-muted">It sets itself: one more day than last week, from 3 up to 7.</p>
+              </div>
+            </section>
+          ) : null}
+
+          <section aria-labelledby="badges" className="flex flex-col gap-3 rounded-3xl bg-surface p-5">
+            <h2 id="badges" className="text-lg">
+              Your badges
+            </h2>
+            <BadgeShelf badges={game.badges} thisWeek={recap.weekStart} />
+          </section>
+
+          <section aria-labelledby="garden" className="flex flex-col gap-3 rounded-3xl bg-accent-soft p-5">
+            <h2 id="garden" className="text-lg">
+              Your family garden
+            </h2>
+            {recap.isThisWeek ? (
+              <p className="text-sm">
+                Together, your family grew {game.weekFlowers} {game.weekFlowers === 1 ? "flower" : "flowers"} this week.
+              </p>
+            ) : null}
+            <GardenLevelBar garden={game.garden} />
+          </section>
+        </>
+      ) : null}
     </div>
   );
 }

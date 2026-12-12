@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Milestone 2 main flows, as one parent on a phone-sized screen:
  * set up, add a repeating item, mark it done, skip one, change future ones,
- * edit the log, export it, and read the recap.
+ * edit the log, export it, and read the recap, with the garden, badges and goal.
  */
 
 async function signUp(page: Page) {
@@ -40,6 +40,11 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "School pick-up" })).toBeVisible();
   await page.getByRole("button", { name: "Mark done" }).click();
   await expect(page.getByText(/Done by you at/).filter({ visible: true })).toBeVisible();
+  // The game layer: a first badge, the shared garden levels up, and the day is complete.
+  await expect(page.getByText("New badge").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("First flower").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Level 1 · First sprout/).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Day complete").filter({ visible: true })).toBeVisible();
 
   // Next week it is planned again. Skip that one.
   await nav.getByRole("link", { name: "Calendar" }).click();
@@ -81,6 +86,8 @@ test("set up, plan a repeating item, and keep a record", async ({ page }) => {
   await page.goto("/recap");
   await expect(page.getByRole("heading", { name: /Ana, you handled 1 thing/ })).toBeVisible();
   await expect(page.getByText("week with something done").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your badges" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your family garden" })).toBeVisible();
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/winner|leaderboard|score|more than|!/i);
   await page.getByRole("tab", { name: "Family week" }).click();
@@ -101,4 +108,5 @@ test("the calendar month view and empty states read kindly", async ({ page }) =>
   await expect(page.getByText("Nothing here yet.").filter({ visible: true })).toBeVisible();
   await page.goto("/recap");
   await expect(page.getByRole("heading", { name: "A fresh week" })).toBeVisible();
+  await expect(page.getByText("Your first badge comes with your first thing done.").filter({ visible: true })).toBeVisible();
 });

@@ -8,12 +8,14 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { CheckIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { Garden } from "@/components/garden";
+import { BadgeIcon, BadgeStrip, GoalRing, HowItWorks, Petals, goalLine } from "@/components/game";
+import type { Game } from "@/lib/data/game";
 import { Pip } from "@/components/pip";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
 
-export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: boolean }) {
+export function TodayScreen({ data, game, justAdded }: { data: ScreenData; game: Game; justAdded: boolean }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -52,7 +54,42 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
         </Link>
       </header>
 
-      <Garden done={doneCount} total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length} />
+      {game.garden.flowers < 5 ? <HowItWorks compact /> : null}
+
+      {data.items.length > 0 && left === 0 ? (
+        <section className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-accent-soft p-4">
+          <Petals />
+          <span className="flower-pop flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <CheckIcon />
+          </span>
+          <p className="leading-snug">
+            <span className="font-bold">Day complete</span>
+            <br />
+            <span className="text-sm">Everything planned for today is handled. Nice teamwork.</span>
+          </p>
+        </section>
+      ) : null}
+
+      {game.newToday.map((b) => (
+        <section key={b.key} className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-goal-soft p-4">
+          <Petals count={10} />
+          <BadgeIcon badge={b} size={52} shine />
+          <p className="leading-snug">
+            <span className="text-sm font-bold text-goal">New badge</span>
+            <br />
+            <span className="font-bold">{b.title}</span>
+            <br />
+            <span className="text-sm text-muted">{b.how}</span>
+          </p>
+        </section>
+      ))}
+
+      <Garden
+        done={doneCount}
+        total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length}
+        level={game.garden}
+      />
+
 
       {justAdded ? <Notice>Item added.</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -78,6 +115,24 @@ export function TodayScreen({ data, justAdded }: { data: ScreenData; justAdded: 
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="mine-heading" className="flex flex-col gap-2">
+        <h2 id="mine-heading" className="text-lg">
+          Just for you
+        </h2>
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 rounded-3xl bg-surface p-4">
+          <span className="text-goal">
+            <GoalRing goal={game.goal} size={64} />
+          </span>
+          <p className="leading-snug">
+            <span className="font-bold">Your weekly goal</span>
+            <br />
+            <span className="text-sm text-muted">{goalLine(game.goal)}</span>
+          </p>
+        </div>
+        <BadgeStrip badges={game.badges} />
+        <p className="text-xs text-muted">Only you see your goal and badges. The garden belongs to the whole family.</p>
       </section>
 
       {data.alsoDone.length > 0 ? (
@@ -186,7 +241,7 @@ function ItemCard({
   const markDone = () =>
     startTransition(async () => {
       const result = await markDoneAction(item.id);
-      if (result.ok) onDone({ completionId: result.value, message: `${item.what} marked done` });
+      if (result.ok) onDone({ completionId: result.value, message: `${item.what} marked done. A flower grew.` });
       else onError(result.error);
     });
 

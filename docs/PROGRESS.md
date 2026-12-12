@@ -1,5 +1,31 @@
 # Progress
 
+## Stronger game layer and a clear purpose (feedback from live testing)
+
+Status: built on branch `claude/game-layer`, pull request open. No database change.
+
+Feedback: the app wasn't gamified enough and didn't say what it is for.
+
+### Done
+
+- Purpose, said plainly:
+  - Welcome: "Share the care. See it add up.", the three steps, and "What makes it fun".
+  - Setup: says what Copaire will hold.
+  - Today: shows "How Copaire works" until the family has 5 things done.
+  - Recap: a one-line purpose under the title.
+- Family garden levels (shared): every thing done by anyone is a flower. Nine levels, from "Bare soil" to "Botanical garden", with a progress bar. It only goes up and is never split by parent.
+- Personal badges (private): 16 badges, for example First flower, Early bird, Night shift, Full house, Above and beyond, All-rounder, Every day, Steady month, and the 10 to 500 milestones. The recap shelf shows earned badges and, for the rest, how close you are. Today celebrates a badge earned today.
+- Weekly goal (private): do something on a few days this week. It sets itself at one more day than last week, from 3 to 7. Shown as a ring on Today and the recap.
+- Celebrations: "Day complete" with falling petals when everything planned today is done. Toasts say "A flower grew." Motion is switched off when the phone asks for less.
+- Family week tab: the family's flowers this week, as one shared number.
+- Logic is in `lib/game.ts`, with tests in `lib/game.test.ts`. The browser test checks the first badge, the garden level and Day complete.
+
+### Decisions
+
+- Kept "same team plus personal goals". Nothing compares parents. The garden is one shared number, and badges and the goal come only from your own entries, seen only by you.
+- No database change. Everything is worked out from entries that already exist, so nothing has to be applied before testing.
+- The goal sets itself instead of being chosen. Saving a chosen goal would need a database change; it can come later if testers ask.
+
 ## Install on a phone (progressive web app)
 
 Status: built on branch `claude/pwa-install`, pull request open. Checks pass locally.
