@@ -27,6 +27,15 @@ export function parseEmail(raw: unknown): Result<string> {
   return { ok: true, value: email };
 }
 
+/** The one-time code from a sign-in email: digits only, 6 to 10 of them. Spaces are ignored. */
+export function parseSignInCode(raw: unknown): Result<string> {
+  const code = clean(raw).replace(/\s+/g, "");
+  if (!/^[0-9]{6,10}$/.test(code)) {
+    return { ok: false, error: "Enter the code from the email. It is a number, usually 6 digits." };
+  }
+  return { ok: true, value: code };
+}
+
 export type SetupInput = {
   timeZone: string;
   displayName: string;

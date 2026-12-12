@@ -55,7 +55,7 @@ export function UndoToast({
         type="button"
         onClick={undo}
         disabled={pending}
-        className="min-h-11 shrink-0 rounded-xl bg-sun px-4 font-extrabold text-[#1e2233]"
+        className="min-h-11 shrink-0 rounded-xl bg-sun px-4 font-extrabold text-on-sun"
       >
         {pending ? "Undoing…" : `Undo (${secondsLeft})`}
       </button>

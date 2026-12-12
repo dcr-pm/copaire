@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEmail, parseItem, parseName, parseQuickAdd, parseScope, parseSetup } from "./validation";
+import { parseEmail, parseItem, parseName, parseQuickAdd, parseScope, parseSetup, parseSignInCode } from "./validation";
 
 describe("parseEmail", () => {
   it("accepts and normalises an address", () => {
@@ -99,5 +99,16 @@ describe("parseQuickAdd", () => {
     });
     expect(parseQuickAdd({ category: "meal", childIds: [], note: "" }, { childIds: ["c1"] }).ok).toBe(false);
     expect(parseQuickAdd({ category: "meal", childIds: ["x"], note: "" }, { childIds: ["c1"] }).ok).toBe(false);
+  });
+});
+
+describe("parseSignInCode", () => {
+  it("accepts a 6-digit code, ignoring spaces", () => {
+    expect(parseSignInCode(" 123 456 ")).toEqual({ ok: true, value: "123456" });
+  });
+  it("rejects letters, short codes and empty input", () => {
+    expect(parseSignInCode("12ab56").ok).toBe(false);
+    expect(parseSignInCode("12345").ok).toBe(false);
+    expect(parseSignInCode(null).ok).toBe(false);
   });
 });
