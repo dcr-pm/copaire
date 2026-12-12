@@ -3,15 +3,16 @@
 import { redirect } from "next/navigation";
 import { editCompletion, removeCompletion } from "@/lib/data/completions";
 import { requireHousehold } from "@/lib/data/household";
+import { safeReturnPath } from "@/components/items/options";
 import { UserFacingError } from "@/lib/data/types";
 import { parseQuickAdd } from "@/lib/validation";
 import { attempt, type ActionResult } from "./result";
 
 export type EntryFormState = { error: string | null };
 
+/** Back to where the person came from: the log, Today, or the item. Only our own pages. */
 function back(raw: FormDataEntryValue | string | null): string {
-  const v = typeof raw === "string" ? raw : "";
-  return v.startsWith("/log") && !v.startsWith("//") ? v : "/log";
+  return safeReturnPath(raw, "/log");
 }
 
 export async function saveEntry(_prev: EntryFormState, formData: FormData): Promise<EntryFormState> {

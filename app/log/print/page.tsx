@@ -74,7 +74,7 @@ async function PrintContent({ searchParams }: Pick<PageProps<"/log/print">, "sea
                         <span className="font-bold">{r.what}</span>
                         {r.children ? ` · ${r.children}` : ""}
                         {r.scheduled ? <span className="text-muted"> · planned for {r.scheduled}</span> : null}
-                        {r.edited ? <span className="text-muted"> · edited</span> : null}
+                        {r.editedLabel ? <span className="text-muted"> · {r.editedLabel}</span> : null}
                         {r.note ? <div className="text-muted whitespace-pre-line">{r.note}</div> : null}
                       </td>
                       <td className="py-1.5 text-right whitespace-nowrap">{r.by}</td>

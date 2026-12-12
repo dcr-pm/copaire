@@ -1,5 +1,34 @@
 # Progress
 
+## Migration history matched to the live database
+
+The live database already had PR #4's migration (`20261211000000_milestone2_5_game_and_money.sql`), applied by hand on 11 December, although PR #4 was never merged. Supabase refused new migrations until main listed it too. Owner's choice: copy the file into main exactly as it is. This changes nothing in the live database. Its tables (expenses, settlements, badge awards, care sessions) exist in the database, but the app doesn't use them, and expenses remain out of scope.
+
+
+## Edit and delete entries (bug fix from live testing)
+
+Status: merged into main (#6). Its migration was applied to the live database on 12 December, after #8 matched the migration history.
+
+The edit and delete screens existed, but they were hard to find: entries on Today had no Edit link, items on Today opened only from a small title link, and a done item said to go to the log to undo it.
+
+### Done
+
+- Today: each item card opens its details with a visible "Edit or delete" line. "Coming up" rows show an arrow. Every entry under "Also done today" has an Edit link.
+- Item details: "Delete item" (was "Remove from calendar"). For a repeating item it asks "This one only" or "This and following ones". A done item links straight to its log entry ("Change or delete the entry").
+- Changing a repeating item uses the same two choices.
+- The entry screen returns to wherever you came from (Today, the item, or the log) and says "Delete entry".
+- Either parent can change or delete any entry (owner's decision). Migration `supabase/migrations/20261212000000_shared_log_edits.sql`:
+  - The log's update and delete rules now allow any member of the family, still no one outside it.
+  - New column `completion.edited_by_member_id`, set only by the database when an entry is changed. The log shows "edited by Sam" when the other parent changed your entry.
+  - Who did it and when still can't be changed by anyone.
+- Database tests (`tests/db/shared-log.test.ts`) and a browser test for these paths.
+
+### Decisions
+
+- Both parents can change or delete any entry, as the owner decided. To keep the log factual, "who did it" and "when" stay locked, and an edit by the other parent is shown with their name.
+- Undo (the 30 seconds after marking done) stays for the parent who just did it.
+- Deleting a done item keeps its entry in the log, as before; the entry can be deleted separately if it didn't happen.
+
 ## Stronger game layer and a clear purpose (feedback from live testing)
 
 Status: built on branch `claude/game-layer`, pull request open. No database change.
@@ -28,7 +57,7 @@ Feedback: the app wasn't gamified enough and didn't say what it is for.
 
 ## Install on a phone (progressive web app)
 
-Status: built on branch `claude/pwa-install`, pull request open. Checks pass locally.
+Status: merged into main (#5).
 
 ### Done
 

@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
-import { getMyEntry } from "@/lib/data/log";
+import { getEntry } from "@/lib/data/log";
 import { formatLongDate, formatTime } from "@/lib/time";
+import { safeReturnPath } from "@/components/items/options";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EntryForm } from "./entry-form";
 
@@ -25,9 +26,9 @@ async function EntryContent({ params, searchParams }: Pick<PageProps<"/log/[id]"
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const entry = await getMyEntry(household, id);
+  const entry = await getEntry(household, id);
   if (!entry) notFound();
-  const from = typeof sp.from === "string" && sp.from.startsWith("/log") && !sp.from.startsWith("//") ? sp.from : "/log";
+  const from = safeReturnPath(sp.from, "/log");
   const tz = household.family.timeZone;
 
   return (
@@ -39,9 +40,10 @@ async function EntryContent({ params, searchParams }: Pick<PageProps<"/log/[id]"
         </Link>
       </div>
       <p className="text-muted">
-        {entry.title ? `${entry.title}, done ` : "Done "}
-        {formatLongDate(entry.doneAt, tz)} at {formatTime(entry.doneAt, tz)}. The time stays as it was recorded, and the
-        entry will show as edited.
+        {entry.title ? `${entry.title}, done` : "Done"}
+        {entry.doneBy ? ` by ${entry.doneBy.isMe ? "you" : entry.doneBy.displayName}` : ""} on{" "}
+        {formatLongDate(entry.doneAt, tz)} at {formatTime(entry.doneAt, tz)}. Who did it and when stay as they were
+        recorded. The entry will show as edited.
       </p>
       <EntryForm entry={entry} kids={household.children} returnTo={from} />
     </>

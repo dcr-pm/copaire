@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { markDoneAction } from "@/app/actions/today";
 import { signOut } from "@/app/actions/auth";
 import { Button, buttonClass } from "@/components/ui/button";
-import { CheckIcon, RepeatIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { Garden } from "@/components/garden";
 import { BadgeIcon, BadgeStrip, GoalRing, HowItWorks, Petals, goalLine } from "@/components/game";
@@ -15,16 +15,16 @@ import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
 
-export function TodayScreen({ data, game, justAdded }: { data: ScreenData; game: Game; justAdded: boolean }) {
+export function TodayScreen({ data, game, notice }: { data: ScreenData; game: Game; notice: string | null }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [hopKey, setHopKey] = useState(0);
 
-  // Show "Item added." once, then drop it from the address so a refresh does not repeat it.
+  // Show "Item added." and the like once, then drop it from the address so a refresh does not repeat it.
   useEffect(() => {
-    if (justAdded) window.history.replaceState(null, "", "/today");
-  }, [justAdded]);
+    if (notice) window.history.replaceState(null, "", "/today");
+  }, [notice]);
 
   const showToast = useCallback((t: Omit<Toast, "key">) => {
     setError(null);
@@ -91,7 +91,7 @@ export function TodayScreen({ data, game, justAdded }: { data: ScreenData; game:
       />
 
 
-      {justAdded ? <Notice>Item added.</Notice> : null}
+      {notice ? <Notice>{notice}</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
 
       <section aria-labelledby="today-heading" className="flex flex-col gap-3">
@@ -142,15 +142,24 @@ export function TodayScreen({ data, game, justAdded }: { data: ScreenData; game:
           </h2>
           <ul className="flex flex-col divide-y divide-border rounded-3xl bg-surface">
             {data.alsoDone.map((c) => (
-              <li key={c.id} className="flex flex-col px-4 py-3">
-                <span className="font-bold">
-                  {c.what}
-                  {c.children ? <span className="font-normal text-muted"> · {c.children}</span> : null}
-                </span>
-                <span className="text-sm text-muted">
-                  {c.by} at {c.at}
-                  {c.note ? ` · ${c.note}` : ""}
-                </span>
+              <li key={c.id} className="flex items-start gap-3 px-4 py-3">
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-bold">
+                    {c.what}
+                    {c.children ? <span className="font-normal text-muted"> · {c.children}</span> : null}
+                  </span>
+                  <span className="text-sm text-muted">
+                    {c.by} at {c.at}
+                    {c.note ? ` · ${c.note}` : ""}
+                  </span>
+                </div>
+                <Link
+                  href={`/log/${c.id}?from=/today`}
+                  className="min-h-11 shrink-0 content-center px-1 text-sm font-bold text-accent"
+                  aria-label={`Edit ${c.what}`}
+                >
+                  Edit
+                </Link>
               </li>
             ))}
           </ul>
@@ -177,10 +186,13 @@ export function TodayScreen({ data, game, justAdded }: { data: ScreenData; game:
                     {item.children} · {item.responsible}
                   </span>
                 </span>
-                <span className="shrink-0 text-right text-sm text-muted">
-                  {item.day}
-                  <br />
-                  {item.time}
+                <span className="flex shrink-0 items-center gap-1 text-right text-sm text-muted">
+                  <span>
+                    {item.day}
+                    <br />
+                    {item.time}
+                  </span>
+                  <ChevronIcon className="h-4 w-4" />
                 </span>
                 </Link>
               </li>
@@ -254,11 +266,12 @@ function ItemCard({
       >
         {item.time}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="truncate text-base">
-          <Link href={`/items/${item.id}`} className="underline-offset-4 hover:underline">
-            {item.what}
-          </Link>
+      <Link
+        href={`/items/${item.id}`}
+        className="flex min-w-0 flex-1 flex-col"
+      >
+        <h3 className="flex items-center gap-1 text-base">
+          <span className="truncate">{item.what}</span>
           {item.repeats ? (
             <span title={item.repeats}>
               <RepeatIcon className="ml-1.5 inline h-3.5 w-3.5 text-muted" />
@@ -275,7 +288,8 @@ function ItemCard({
             Done by {item.done.by === "You" ? "you" : item.done.by} at {item.done.at}
           </span>
         ) : null}
-      </div>
+        <span className="text-sm font-bold text-accent">Edit or delete</span>
+      </Link>
       {item.skipped ? (
         <span className="shrink-0 rounded-full bg-border/60 px-3 py-1.5 text-sm font-bold text-muted">Skipped</span>
       ) : item.done ? (
