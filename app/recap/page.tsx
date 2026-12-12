@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
 import { getLog } from "@/lib/data/log";
 import { byDay, toLogRows } from "@/lib/data/log-view";
+import { getGame } from "@/lib/data/game";
 import { getMyRecap, weekFrom } from "@/lib/data/recap-view";
 import type { Household } from "@/lib/data/types";
 import { addDays, formatWeekRange } from "@/lib/time";
@@ -20,7 +21,10 @@ export default function RecapPage({ searchParams }: PageProps<"/recap">) {
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-5 pt-8 pb-28">
-        <h1 className="text-3xl">Weekly recap</h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-3xl">Weekly recap</h1>
+          <p className="text-muted">The care you gave this week, counted and celebrated. My week is only for you.</p>
+        </div>
         <Suspense fallback={<Skeleton rows={4} />}>
           <RecapContent searchParams={searchParams} />
         </Suspense>
@@ -83,10 +87,10 @@ async function RecapContent({ searchParams }: Pick<PageProps<"/recap">, "searchP
 }
 
 async function MyWeek({ household, weekStart }: { household: Household; weekStart: string }) {
-  const recap = await getMyRecap(household, weekStart);
+  const [recap, game] = await Promise.all([getMyRecap(household, weekStart), getGame(household)]);
   return (
     <>
-      <RecapCard recap={recap} name={household.me.displayName} />
+      <RecapCard recap={recap} name={household.me.displayName} game={game} />
       <Link href={`/recap/print?week=${weekStart}`} className={buttonClass("secondary")}>
         Share recap
       </Link>
@@ -115,7 +119,14 @@ async function FamilyWeek({ household, weekStart }: { household: Household; week
   }
   return (
     <>
-      <p className="text-muted">Everything your family marked done this week, newest first.</p>
+      <section className="flex items-center gap-3 rounded-3xl bg-accent-soft p-4">
+        <span className="font-display text-3xl font-semibold text-accent">{entries.length}</span>
+        <p className="text-sm leading-snug">
+          <span className="font-bold">{entries.length === 1 ? "flower" : "flowers"} in the family garden this week.</span>
+          <br />
+          Everything your family marked done, newest first. You are on the same team.
+        </p>
+      </section>
       <ol className="flex flex-col gap-4">
         {groups.map((g) => (
           <li key={g.day} className="flex flex-col gap-2">

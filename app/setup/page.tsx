@@ -14,7 +14,10 @@ export default function SetupPage() {
       <div className="flex flex-col gap-2">
         <Pip mood="hello" size={64} />
         <h1 className="text-3xl">Set up your family</h1>
-        <p className="text-muted">This takes about a minute. You can change it later.</p>
+        <p className="text-muted">
+          Copaire will hold your family&apos;s daily plan, a record of the care you give, and a garden you grow
+          together. Setup takes about a minute, and you can change it later.
+        </p>
       </div>
       <Suspense fallback={<Skeleton rows={3} />}>
         <SetupGate />

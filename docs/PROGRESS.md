@@ -7,7 +7,7 @@ The live database already had PR #4's migration (`20261211000000_milestone2_5_ga
 
 ## Edit and delete entries (bug fix from live testing)
 
-Status: built on branch `claude/edit-delete-entries`, pull request #6 open. Includes a database migration that has to be applied before the preview works.
+Status: merged into main (#6). Its migration was applied to the live database on 12 December, after #8 matched the migration history.
 
 The edit and delete screens existed, but they were hard to find: entries on Today had no Edit link, items on Today opened only from a small title link, and a done item said to go to the log to undo it.
 
@@ -29,9 +29,31 @@ The edit and delete screens existed, but they were hard to find: entries on Toda
 - Undo (the 30 seconds after marking done) stays for the parent who just did it.
 - Deleting a done item keeps its entry in the log, as before; the entry can be deleted separately if it didn't happen.
 
-### Next
+## Stronger game layer and a clear purpose (feedback from live testing)
 
-- Owner: say go to apply the migration to the live database (GitHub > Actions > "Apply database migrations" > Run workflow, branch `claude/edit-delete-entries`). It only adds a column and widens two rules, so the live app keeps working. The preview needs it.
+Status: built on branch `claude/game-layer`, pull request open. No database change.
+
+Feedback: the app wasn't gamified enough and didn't say what it is for.
+
+### Done
+
+- Purpose, said plainly:
+  - Welcome: "Share the care. See it add up.", the three steps, and "What makes it fun".
+  - Setup: says what Copaire will hold.
+  - Today: shows "How Copaire works" until the family has 5 things done.
+  - Recap: a one-line purpose under the title.
+- Family garden levels (shared): every thing done by anyone is a flower. Nine levels, from "Bare soil" to "Botanical garden", with a progress bar. It only goes up and is never split by parent.
+- Personal badges (private): 16 badges, for example First flower, Early bird, Night shift, Full house, Above and beyond, All-rounder, Every day, Steady month, and the 10 to 500 milestones. The recap shelf shows earned badges and, for the rest, how close you are. Today celebrates a badge earned today.
+- Weekly goal (private): do something on a few days this week. It sets itself at one more day than last week, from 3 to 7. Shown as a ring on Today and the recap.
+- Celebrations: "Day complete" with falling petals when everything planned today is done. Toasts say "A flower grew." Motion is switched off when the phone asks for less.
+- Family week tab: the family's flowers this week, as one shared number.
+- Logic is in `lib/game.ts`, with tests in `lib/game.test.ts`. The browser test checks the first badge, the garden level and Day complete.
+
+### Decisions
+
+- Kept "same team plus personal goals". Nothing compares parents. The garden is one shared number, and badges and the goal come only from your own entries, seen only by you.
+- No database change. Everything is worked out from entries that already exist, so nothing has to be applied before testing.
+- The goal sets itself instead of being chosen. Saving a chosen goal would need a database change; it can come later if testers ask.
 
 ## Install on a phone (progressive web app)
 
