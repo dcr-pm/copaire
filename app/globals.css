@@ -12,6 +12,7 @@
   --accent-soft: #ddf2f0;
   --sun: #ffb547;
   --sun-soft: #fff1c7;
+  --on-sun: #1e2233;
   --leaf: #3ba776;
   --danger: #b3261e;
 }
@@ -28,6 +29,7 @@
     --accent-soft: #183a3a;
     --sun: #ffb547;
     --sun-soft: #3a3220;
+    --on-sun: #1e2233;
     --leaf: #57c08e;
     --danger: #f08b7c;
   }
@@ -44,6 +46,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-sun: var(--sun);
   --color-sun-soft: var(--sun-soft);
+  --color-on-sun: var(--on-sun);
   --color-leaf: var(--leaf);
   --color-danger: var(--danger);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -56,11 +59,14 @@ body {
   font-family: var(--font-sans);
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
+/* In the base layer, so utilities such as font-bold on a heading still win. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
 }
 
 /* Motion. Short, friendly, and switched off when the phone asks for less motion. */
