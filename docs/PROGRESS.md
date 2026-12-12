@@ -1,5 +1,10 @@
 # Progress
 
+## Migration history matched to the live database
+
+The live database already had PR #4's migration (`20261211000000_milestone2_5_game_and_money.sql`), applied by hand on 11 December, although PR #4 was never merged. Supabase refused new migrations until main listed it too. Owner's choice: copy the file into main exactly as it is. This changes nothing in the live database. Its tables (expenses, settlements, badge awards, care sessions) exist in the database, but the app doesn't use them, and expenses remain out of scope.
+
+
 ## Edit and delete entries (bug fix from live testing)
 
 Status: built on branch `claude/edit-delete-entries`, pull request #6 open. Includes a database migration that has to be applied before the preview works.
