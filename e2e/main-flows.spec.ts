@@ -230,6 +230,8 @@ test("a parent invites a grandparent into the family circle, and they play toget
 });
 
 test("a new parent takes the tour, then earns and claims a reward", async ({ page }) => {
+  // A controllable clock lets the test skip each 10-second "Undo" message.
+  await page.clock.install();
   await page.goto("/");
   await page.getByRole("button", { name: "Try it without email" }).click();
   await page.waitForURL("**/setup");
@@ -264,6 +266,8 @@ test("a new parent takes the tour, then earns and claims a reward", async ({ pag
     await page.getByRole("button", { name: "Meal", exact: true }).click();
     await page.getByRole("button", { name: "Save for Leo" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Undo \(/ })).toBeVisible();
+    await page.clock.fastForward("00:11");
   }
   await page.getByRole("link", { name: /Your rewards/ }).click();
   await expect(page.getByRole("heading", { name: "Your rewards" })).toBeVisible();
