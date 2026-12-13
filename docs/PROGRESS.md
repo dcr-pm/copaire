@@ -42,14 +42,11 @@ Direction from the owner, after a simulated test panel: answer "who did what" in
 - Calendar: one-off "Add to calendar" files only. No subscribe link for now.
 - Thank-yous: built as above.
 - "Care schedule" stays.
-
-### Still to confirm
-
-- Joining from a plan link gives full parent access (off by default, works once).
+- Joining from a plan link gives full parent access (off by default, works once): confirmed.
 
 ### Decisions
 
-- Joining from a plan link gives full parent access, so it is off by default, works once, and the screen says to send it only to the other parent. Waiting for the owner to confirm.
+- Joining from a plan link gives full parent access, so it is off by default, works once, and the screen says to send it only to the other parent. Confirmed by the owner.
 - Quick answer looks back 90 days to stay quick; older entries are in the Log.
 - Item names can include things like "inhaler". The app still asks for no health details; it only searches what parents typed.
 
