@@ -170,7 +170,7 @@ function ChallengeCard({ view }: { view: CircleView }) {
             aria-valuenow={Math.min(c.progress.days, c.progress.target)}
           >
             <div
-              className="h-full rounded-full bg-goal transition-[width] duration-700"
+              className="shimmer h-full rounded-full bg-goal transition-[width] duration-700"
               style={{ width: `${Math.max(Math.min(c.progress.days / c.progress.target, 1) * 100, 3)}%` }}
             />
           </div>

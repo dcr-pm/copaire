@@ -39,6 +39,19 @@ const FUN = [
       </svg>
     ),
   },
+  {
+    title: "Rewards you choose",
+    text: "Each thing you log adds a flower to your own jar. Spend them on a foot massage, a golf day, or save for anything you like.",
+    colour: "bg-sun-soft text-on-sun",
+    glyph: (
+      <svg width="22" height="26" viewBox="0 0 104 128" aria-hidden="true">
+        <rect x="26" y="8" width="52" height="16" rx="5" fill="var(--sun)" />
+        <path d="M22 30h60v6c10 6 14 16 14 28v42c0 8-6 14-14 14H22c-8 0-14-6-14-14V64c0-12 4-22 14-28z" fill="var(--accent)" />
+        <circle cx="40" cy="96" r="12" fill="#ff8fa3" />
+        <circle cx="66" cy="90" r="12" fill="#ffd166" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Home() {
@@ -85,6 +98,9 @@ export default function Home() {
       </section>
 
       <p className="text-sm text-muted">Works on its own. The other parent can join later, or never.</p>
+      <Link href="/about" className="font-bold text-accent">
+        Read what Copaire is about
+      </Link>
     </main>
   );
 }

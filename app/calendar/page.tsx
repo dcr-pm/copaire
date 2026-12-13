@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PlanGlyph } from "@/components/plan-glyph";
 import { redirect } from "next/navigation";
 import { categoryLabel } from "@/lib/categories";
 import { getHousehold } from "@/lib/data/household";
@@ -59,6 +60,20 @@ async function CalendarContent({ searchParams }: Pick<PageProps<"/calendar">, "s
           Add item
         </Link>
       </header>
+
+      <Link href="/plans" className="lift flex items-center gap-3 rounded-3xl bg-goal-soft p-4">
+        <span className="flex -space-x-2" aria-hidden="true">
+          <PlanGlyph kind="holiday" size={36} />
+          <PlanGlyph kind="school" size={36} />
+          <PlanGlyph kind="summer" size={36} />
+        </span>
+        <span className="min-w-0 flex-1 leading-snug">
+          <span className="font-bold">Plans</span>
+          <br />
+          <span className="text-sm text-muted">Holidays, back to school, summer and care schedules, ready to send.</span>
+        </span>
+        <ChevronIcon className="h-5 w-5 shrink-0 text-muted" />
+      </Link>
 
       <div className="grid grid-cols-2 rounded-2xl bg-surface p-1" role="tablist" aria-label="View">
         {(["week", "month"] as const).map((v) => (

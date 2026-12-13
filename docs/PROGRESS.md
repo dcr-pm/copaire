@@ -1,8 +1,96 @@
 # Progress
 
+## Reshaped around "who did what" (from the marketing test)
+
+Status: built on branch `claude/reshape-who-did-what`, on top of the rewards branch (PR #10). Pull request open, not merged. It adds a second migration (`supabase/migrations/20261215000000_plans.sql`). Neither migration is applied to the live database; merging applies both, so merging needs the owner's yes.
+
+Direction from the owner, after a simulated test panel: answer "who did what" in two seconds, let the other parent see a plan without signing up, and show up at the busy moments of the year.
+
+### Done
+
+- Quick answer at the top of Today. Type a word or a question ("did anyone pack the inhaler?") and see who logged it and when, best match and newest first. It is a plain word search over the last 90 days of item names, notes, kinds of care and children's names. No AI.
+- Plans (Calendar > Plans): ready-made planners.
+  - Holiday split: start, end, optional handover day, and who has the children first.
+  - Back to school: buy supplies, label uniform, pack the bag, and the first day's drop-off and pick-up.
+  - Summer handoffs: handoffs every week or two, alternating between the parents.
+  - Care schedule: week on, week off; 2-2-3 days; or every other weekend.
+  - Each plan adds ordinary items that can be changed or deleted like any other. Deleting a plan removes its items; anything already marked done stays in the log.
+- Plan links: send one plan to the other parent.
+  - They open it with no account and answer "Looks good" or "Ask for a change" with a note. The answer shows on the plan.
+  - The link opens that one plan only, stores only a hash, stops working after 30 days, and can be switched off.
+  - If the sender ticks the box, the link can also be used once to join the family as a parent, taking over the other parent's name if it was added under Family. This replaces the note on Family that said there was no way to invite them.
+- Calendar files: each plan downloads as an .ics file for Google Calendar, Apple Calendar and others, from the plan page and from the shared link.
+- Today puts the quick answer, today's items and a "Plan a busy stretch" card first. The garden, badges, circle streak and "Just for you" move to the bottom.
+- The tour and the About page are retold around the quick answer, plans and plan links. The last tour step is now "On your own, or together".
+- Tests:
+  - `lib/quick-answer.test.ts`: 5 tests.
+  - `lib/planners.test.ts`: 6 tests.
+  - `lib/ics.test.ts`: 4 tests.
+  - `tests/db/plans.test.ts`: 5 database tests. Another family sees and writes nothing. The link shows one plan with first names only. Parents can't rewrite answers or expiry. A switched-off link stops. Joining works once.
+  - A browser test: search, make a holiday plan, send it, and the other parent asks for a change without an account.
+
+### Thank-yous between parents
+
+- When a parent claims a treat from their jar, the other parent sees a card on Today: "Sam earned a lie-in", with "Say thanks" and "Make it a gift".
+- A gift is a short promise in the parent's own words, such as "I'll take the morning so you can sleep in" (up to 120 characters).
+- The parent who earned it sees the thanks or gift on Today and next to the claim in Rewards.
+- One parent at a time: no totals, no costs shown to the other parent, nothing side by side.
+- New migration `20261216000000_thanks.sql` (not applied yet). Tests prove a parent from another family cannot read or send thanks, and nobody can thank themselves.
+
+### Answered by the owner
+
+- Calendar: one-off "Add to calendar" files only. No subscribe link for now.
+- Thank-yous: built as above.
+- "Care schedule" stays.
+- Joining from a plan link gives full parent access (off by default, works once): confirmed.
+
+### Decisions
+
+- Joining from a plan link gives full parent access, so it is off by default, works once, and the screen says to send it only to the other parent. Confirmed by the owner.
+- Quick answer looks back 90 days to stay quick; older entries are in the Log.
+- Item names can include things like "inhaler". The app still asks for no health details; it only searches what parents typed.
+
+## Rewards, more game feel, and an in-app guide
+
+Status: built on branch `claude/rewards-and-tour`, pull request open, not merged. Its migration (`supabase/migrations/20261214000000_rewards.sql`) is NOT applied to the live database. Merging the pull request applies it, so merging needs the owner's yes.
+
+### Done
+
+- Rewards screen (`/rewards`, linked from "Just for you" on Today, from Recap and from Family). Each parent has a flower jar: one flower for every entry they log. They spend flowers on treats of their own choosing.
+- Three tiers: small treats (10 flowers), bigger treats (30), big days (75). Plus one top prize, "Anything you like" (250). Nobody sets the top prize in advance. The parent who reaches it types what they want when they claim it.
+- Starter ideas, added once for each parent: a foot massage, a lie-in, a coffee out on my own; breakfast in bed, a day off laundry, a drink with friends, a day at the garage; a spa day, a golf day. Every reward can be edited, moved to another tier or removed, and new ones can be added (up to 30).
+- Claiming a reward opens a celebration. Past claims are listed, and a claim made by mistake can be undone, which puts the flowers back.
+- More game feel, building on the current look:
+  - Numbers count up.
+  - Progress bars have a soft shimmer.
+  - Cards rise in and lift when tapped.
+  - Anything ready to claim pulses gently.
+  - Claims burst with confetti.
+  - All of it switches off when the phone asks for reduced motion.
+- First-run tour on Today: a welcome, then one step per tab in the bottom bar (Today, Calendar, Log, Recap, Circle, Family), each saying what the tab is for and what you can do there, then a last step on rewards.
+  - People can skip it, go back, or press Escape.
+  - It can be replayed from Family or from the About page.
+- "What Copaire is about" page (`/about`): why the app exists, how it works, every tab, the fun parts, and the app's promises.
+  - It's open to everyone, signed in or not.
+  - It's linked from the welcome page, Family and the tour.
+- Tests:
+  - `tests/db/rewards.test.ts`: 5 database tests. Another parent and another family can't see or add rewards. The price is set by the server. A claim is refused when the jar is short. Starter ideas are added only once.
+  - `lib/rewards.test.ts`: 5 logic tests.
+  - A browser test: a new parent takes the whole tour, replays it, logs ten entries, adds and claims a reward, and undoes the claim.
+
+### Decisions
+
+- Rewards are private to each parent. The other parent never sees another parent's jar, rewards or claims, so nothing can be compared. The jar counts only your own entries; nothing is added to log entries themselves.
+- The starter ideas are one mixed list for every parent, not split into "dad" and "mum" lists. Each parent edits their own copy. The owner may prefer split defaults; easy to change.
+- Prices are fixed in the database (10, 30, 75, 250), and the database checks the jar before accepting a claim. The device can't change a price.
+- Undoing a claim is allowed, for mistakes.
+- Tour progress is remembered on the device, so a new phone shows the tour once more.
+- The SPEC's out-of-scope list has "rewards or accounts for children". These rewards are for parents, so they don't conflict, but the SPEC should mention them if the owner keeps them.
+- Rewards and claims are not in the log export yet. They should join the export and delete work.
+
 ## Family Circle, first version
 
-Status: built on branch `claude/family-circle`, pull request open, not merged. Its migration (`supabase/migrations/20261213000000_family_circle.sql`) is NOT applied to the live database. It needs the owner's yes first.
+Status: merged and live. Its migration was applied by the migration workflow when the pull request merged.
 
 Plan: the "Copaire family circle plan" doc. Scope for this version: invites, a private feed, three small games on top of the garden, and a family streak. No billing.
 
