@@ -245,7 +245,7 @@ test("a new parent takes the tour, then earns and claims a reward", async ({ pag
     await expect(page.getByRole("dialog", { name: tab, exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Next", exact: true }).click();
   }
-  await expect(page.getByRole("dialog", { name: "One more thing: rewards" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "On your own, or together" })).toBeVisible();
   await page.getByRole("button", { name: "Start using Copaire" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -283,4 +283,45 @@ test("a new parent takes the tour, then earns and claims a reward", async ({ pag
   await page.getByRole("button", { name: "Undo claim: A swim on my own" }).click();
   await expect(page.getByText("Claim undone.", { exact: false }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: /10\s*flowers in your jar/ })).toBeVisible();
+});
+
+test("a parent finds who did what, plans a holiday and sends it to the other parent", async ({ page, browser }) => {
+  await signUp(page);
+
+  // Log a meal, then ask who did it from the box at the top of Today.
+  await page.getByRole("button", { name: "+ Did something else" }).click();
+  await page.getByRole("button", { name: "Meal", exact: true }).click();
+  await page.getByRole("button", { name: "Save for Mia" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Ask who did what" }).filter({ visible: true }).fill("did anyone make a meal?");
+  await page.getByRole("button", { name: "Find", exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole("link", { name: /You · Today/ }).filter({ visible: true }).first()).toBeVisible();
+
+  // A ready-made holiday plan fills the calendar.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Calendar" }).click();
+  await page.getByRole("link", { name: /^Plans/ }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: /Holiday split/ }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Make the plan" }).click();
+  await page.waitForURL("**/plans/*");
+  await expect(page.getByText("Plan made.", { exact: false }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Christmas holidays" })).toBeVisible();
+
+  // Send it: the other parent opens it with no account and asks for a change.
+  await page.getByRole("button", { name: "Make a link" }).click();
+  const link = await page.getByLabel("Plan link").filter({ visible: true }).inputValue();
+  expect(link).toMatch(/\/plan\/[A-Za-z0-9_-]{40,}$/);
+  const other = await browser.newContext();
+  const sam = await other.newPage();
+  await sam.goto(link);
+  await expect(sam.getByText("Ana sent you a plan")).toBeVisible();
+  await expect(sam.getByRole("heading", { name: "Christmas holidays" })).toBeVisible();
+  await sam.getByRole("button", { name: "Ask for a change" }).click();
+  await sam.getByLabel("What would you like to change?").fill("Could the handover be a day later?");
+  await sam.getByRole("button", { name: "Send my note" }).click();
+  await expect(sam.getByText(/Sent\. They'll see your note/)).toBeVisible();
+  await other.close();
+
+  await page.reload();
+  await expect(page.getByText("The other parent asked for a change")).toBeVisible();
+  await expect(page.getByText("Could the handover be a day later?", { exact: false })).toBeVisible();
 });

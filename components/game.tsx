@@ -232,9 +232,9 @@ export function Petals({ count = 14 }: { count?: number }) {
 /** What Copaire is for, in three steps. Shown until the family has a few things done. */
 export function HowItWorks({ compact = false }: { compact?: boolean }) {
   const steps = [
-    { n: 1, title: "Plan the week", text: "Pick-ups, meals, bedtimes. Add them once, set them to repeat." },
+    { n: 1, title: "Plan the week", text: "Pick-ups, meals, bedtimes, or a ready-made plan for the holidays. Add once, set to repeat." },
     { n: 2, title: "Tap when it's done", text: "One tap records who did it and when. No typing." },
-    { n: 3, title: "Watch the care add up", text: "Grow a family garden together and earn your own badges." },
+    { n: 3, title: "Find it in seconds", text: "Ask who did what, send a plan to the other parent, and see the week add up." },
   ];
   return (
     <section aria-labelledby="how-heading" className="flex flex-col gap-3 rounded-3xl bg-surface p-5">

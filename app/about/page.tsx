@@ -4,7 +4,7 @@ import { HowItWorks } from "@/components/game";
 import { Pip } from "@/components/pip";
 import { buttonClass } from "@/components/ui/button";
 import { ChevronIcon } from "@/components/ui/icons";
-import { TOUR_STEPS } from "@/lib/tour";
+import { HEADLINES, TOUR_STEPS } from "@/lib/tour";
 import { TIERS, TOP_PRIZE } from "@/lib/rewards";
 
 export const metadata: Metadata = { title: "What Copaire is about · Copaire" };
@@ -35,7 +35,8 @@ const FUN = [
 const PROMISES = [
   "The log is plain facts. No points, scores or ratings on entries.",
   "Parents are never ranked or compared. You're on the same team.",
-  "It's fully useful to one parent alone.",
+  "It's fully useful to one parent alone. The other parent can answer a plan without an account.",
+  "Plan links open one plan only, and stop working after 30 days.",
   "Children are stored by first name or nickname only.",
   "Your rewards, goal and badges are private to you.",
   "You can export the whole log at any time.",
@@ -52,10 +53,29 @@ export default function AboutPage() {
         <Pip mood="hello" size={72} />
         <h1 className="text-3xl leading-tight">What Copaire is about</h1>
         <p className="text-lg text-muted">
-          Sharing the care of children is a lot of small, often invisible work. Copaire makes it visible, kindly: what
-          the children need today, who did what, and how much care goes in, without keeping score.
+          Sharing the care of children is a lot of small, often invisible work. Copaire keeps it straight, kindly:
+          what the children need today, who did what, and the plan for the weeks ahead, without keeping score.
         </p>
       </header>
+
+      <section aria-labelledby="best-heading" className="flex flex-col gap-3">
+        <h2 id="best-heading" className="text-xl">
+          What it does best
+        </h2>
+        <ol className="flex flex-col gap-2">
+          {HEADLINES.map((h, i) => (
+            <li key={h.title} className="rise-in flex gap-3 rounded-3xl bg-accent-soft p-4" style={{ "--i": i } as React.CSSProperties}>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-display font-semibold text-accent-foreground">
+                {i + 1}
+              </span>
+              <span className="flex flex-col">
+                <span className="font-bold">{h.title}</span>
+                <span className="text-sm">{h.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <HowItWorks />
 

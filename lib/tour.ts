@@ -7,24 +7,23 @@ export const TOUR_STEPS: Step[] = [
   {
     tab: null,
     title: "Welcome to Copaire",
-    body: "A shared plan for parents. See what the children need today, mark it done with one tap, and keep a plain record of the care you both give.",
+    body: "Copaire answers “who did what?” in two seconds. See today's plan, tap when something's done, and send plans to the other parent.",
     points: ["It works for one parent alone, too.", "Nothing here ranks or compares parents."],
   },
   {
     tab: 0,
     title: "Today",
-    body: "Your home screen. Everything planned for today, in time order.",
-    points: [
-      "Tap Mark done when something is handled.",
-      "Grow the family garden together.",
-      "Your own weekly goal, badges and rewards jar.",
-    ],
+    body: "Your home screen. At the top, ask who did what: type “inhaler” and see who did it and when.",
+    points: ["Everything planned for today, in time order.", "Tap Mark done when something is handled."],
   },
   {
     tab: 1,
     title: "Calendar",
-    body: "The days ahead. Plan pick-ups, meals, bedtimes and activities.",
-    points: ["Add an item once and set it to repeat.", "Assign it to either parent, or leave it open."],
+    body: "The days ahead, plus ready-made plans for holidays, back to school, summer handoffs and care schedules.",
+    points: [
+      "Send a plan to the other parent. They can open it without an account.",
+      "Add any plan to Google or Apple Calendar.",
+    ],
   },
   {
     tab: 2,
@@ -35,14 +34,14 @@ export const TOUR_STEPS: Step[] = [
   {
     tab: 3,
     title: "Recap",
-    body: "A friendly look back at the week, with your badge shelf.",
+    body: "A friendly look back at the week.",
     points: ["Tap Share recap to print it or save it as a PDF."],
   },
   {
     tab: 4,
     title: "Circle",
     body: "Bring in grandparents, a sitter or an older child to cheer the family on.",
-    points: ["A private family feed and a daily drawing.", "Water the garden and take on a weekly challenge."],
+    points: ["A private family feed and a daily drawing."],
   },
   {
     tab: 5,
@@ -51,8 +50,24 @@ export const TOUR_STEPS: Step[] = [
   },
   {
     tab: null,
-    title: "One more thing: rewards",
-    body: "Every entry you log puts a flower in your own jar. Spend them on treats you pick, from a foot massage to a golf day, or save up for anything you like.",
-    points: ["Find them under Just for you on Today.", "Only you see your jar and your rewards."],
+    title: "On your own, or together",
+    body: "Copaire is fully useful to one parent. When you're ready, send the other parent a plan from Calendar. They can answer without an account, and join if you let them.",
+    points: ["Your own rewards jar is under Just for you on Today."],
+  },
+];
+
+/** The three things Copaire does best, for the About page. */
+export const HEADLINES = [
+  {
+    title: "Who did what, in two seconds",
+    text: "Type a word at the top of Today, like “inhaler” or “dentist”, and see who did it and when.",
+  },
+  {
+    title: "Plans for the busy moments",
+    text: "Ready-made planners for holidays, back to school, summer handoffs and care schedules. They fill the calendar for you.",
+  },
+  {
+    title: "Send a plan, no sign-up needed",
+    text: "The other parent opens the plan from a link, says it looks good or asks for a change, and can add it to their own calendar.",
   },
 ];

@@ -13,6 +13,7 @@ import type { Game } from "@/lib/data/game";
 import type { CirclePulse } from "@/lib/data/circle";
 import { Pip } from "@/components/pip";
 import { Tour } from "@/components/tour";
+import { PlanGlyph } from "@/components/plan-glyph";
 import type { Answer } from "@/lib/data/quick-answer";
 import { QuickAnswerBox } from "./quick-answer-box";
 import type { ScreenData, ScreenItem } from "./screen-data";
@@ -98,47 +99,6 @@ export function TodayScreen({
         </section>
       ) : null}
 
-      {game.newToday.map((b) => (
-        <section key={b.key} className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-goal-soft p-4">
-          <Petals count={10} />
-          <BadgeIcon badge={b} size={52} shine />
-          <p className="leading-snug">
-            <span className="text-sm font-bold text-goal">New badge</span>
-            <br />
-            <span className="font-bold">{b.title}</span>
-            <br />
-            <span className="text-sm text-muted">{b.how}</span>
-          </p>
-        </section>
-      ))}
-
-      <Garden
-        done={doneCount}
-        total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length}
-        level={game.garden}
-      />
-
-      <Link href="/circle" className="flex items-center gap-3 rounded-3xl bg-goal-soft px-4 py-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-lg font-extrabold text-goal">
-          {circle.streak}
-        </span>
-        <span className="min-w-0 flex-1 leading-snug">
-          <span className="font-bold">
-            {circle.streak === 0 ? "Family circle" : `${circle.streak}-day family streak`}
-          </span>
-          <br />
-          <span className="text-sm text-muted">
-            {circle.members === 0
-              ? "Invite a grandparent or sitter to cheer the family on."
-              : circle.postsToday > 0
-                ? `${circle.postsToday} new ${circle.postsToday === 1 ? "post" : "posts"} today in the circle.`
-                : "See the feed, the challenge and today's drawing."}
-          </span>
-        </span>
-        <ChevronIcon className="h-5 w-5 shrink-0 text-muted" />
-      </Link>
-
-
       {notice ? <Notice>{notice}</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
 
@@ -165,26 +125,6 @@ export function TodayScreen({
         )}
       </section>
 
-      <section aria-labelledby="mine-heading" className="flex flex-col gap-2">
-        <h2 id="mine-heading" className="text-lg">
-          Just for you
-        </h2>
-        <div className="grid grid-cols-[auto_1fr] items-center gap-3 rounded-3xl bg-surface p-4">
-          <span className="text-goal">
-            <GoalRing goal={game.goal} size={64} />
-          </span>
-          <p className="leading-snug">
-            <span className="font-bold">Your weekly goal</span>
-            <br />
-            <span className="text-sm text-muted">{goalLine(game.goal)}</span>
-          </p>
-        </div>
-        <BadgeStrip badges={game.badges} />
-        <JarStrip balance={jar} />
-        <p className="text-xs text-muted">
-          Only you see your goal, badges and rewards. The garden belongs to the whole family.
-        </p>
-      </section>
 
       {data.alsoDone.length > 0 ? (
         <section aria-labelledby="also-heading" className="flex flex-col gap-2">
@@ -250,6 +190,82 @@ export function TodayScreen({
             ))}
           </ul>
         )}
+      </section>
+
+      <Link href="/plans" className="lift flex items-center gap-3 rounded-3xl bg-surface p-4">
+        <PlanGlyph kind="holiday" size={40} />
+        <span className="min-w-0 flex-1 leading-snug">
+          <span className="font-bold">Plan a busy stretch</span>
+          <br />
+          <span className="text-sm text-muted">Holidays, back to school or handovers, ready to send to the other parent.</span>
+        </span>
+        <ChevronIcon className="h-5 w-5 shrink-0 text-muted" />
+      </Link>
+
+      <section aria-labelledby="extras-heading" className="flex flex-col gap-3 border-t-2 border-border pt-5">
+        <h2 id="extras-heading" className="text-lg">
+          Around the family
+        </h2>
+        {game.newToday.map((b) => (
+          <section key={b.key} className="relative flex items-center gap-3 overflow-hidden rounded-3xl bg-goal-soft p-4">
+            <Petals count={10} />
+            <BadgeIcon badge={b} size={52} shine />
+            <p className="leading-snug">
+              <span className="text-sm font-bold text-goal">New badge</span>
+              <br />
+              <span className="font-bold">{b.title}</span>
+              <br />
+              <span className="text-sm text-muted">{b.how}</span>
+            </p>
+          </section>
+        ))}
+
+        <Garden
+          done={doneCount}
+          total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length}
+          level={game.garden}
+        />
+
+        <Link href="/circle" className="flex items-center gap-3 rounded-3xl bg-goal-soft px-4 py-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-lg font-extrabold text-goal">
+            {circle.streak}
+          </span>
+          <span className="min-w-0 flex-1 leading-snug">
+            <span className="font-bold">
+              {circle.streak === 0 ? "Family circle" : `${circle.streak}-day family streak`}
+            </span>
+            <br />
+            <span className="text-sm text-muted">
+              {circle.members === 0
+                ? "Invite a grandparent or sitter to cheer the family on."
+                : circle.postsToday > 0
+                  ? `${circle.postsToday} new ${circle.postsToday === 1 ? "post" : "posts"} today in the circle.`
+                  : "See the feed, the challenge and today's drawing."}
+            </span>
+          </span>
+          <ChevronIcon className="h-5 w-5 shrink-0 text-muted" />
+        </Link>
+      </section>
+
+      <section aria-labelledby="mine-heading" className="flex flex-col gap-2">
+        <h2 id="mine-heading" className="text-lg">
+          Just for you
+        </h2>
+        <div className="grid grid-cols-[auto_1fr] items-center gap-3 rounded-3xl bg-surface p-4">
+          <span className="text-goal">
+            <GoalRing goal={game.goal} size={64} />
+          </span>
+          <p className="leading-snug">
+            <span className="font-bold">Your weekly goal</span>
+            <br />
+            <span className="text-sm text-muted">{goalLine(game.goal)}</span>
+          </p>
+        </div>
+        <BadgeStrip badges={game.badges} />
+        <JarStrip balance={jar} />
+        <p className="text-xs text-muted">
+          Only you see your goal, badges and rewards. The garden belongs to the whole family.
+        </p>
       </section>
 
       <form action={signOut} className="mt-4 flex items-center justify-between text-sm text-muted">
