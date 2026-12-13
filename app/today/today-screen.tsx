@@ -15,6 +15,8 @@ import { Pip } from "@/components/pip";
 import { Tour } from "@/components/tour";
 import { PlanGlyph } from "@/components/plan-glyph";
 import type { Answer } from "@/lib/data/quick-answer";
+import type { ThanksPulse } from "@/lib/data/rewards";
+import { ThanksCards } from "./thanks-cards";
 import { QuickAnswerBox } from "./quick-answer-box";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
@@ -25,6 +27,7 @@ export function TodayScreen({
   game,
   circle,
   jar,
+  thanks,
   query,
   answers,
   notice,
@@ -35,6 +38,8 @@ export function TodayScreen({
   circle: CirclePulse;
   /** Flowers in the signed-in parent's own reward jar. */
   jar: number;
+  /** One treat the other parent earned to thank, and the newest thanks received. */
+  thanks: ThanksPulse;
   /** What was typed in the quick answer box, and what it found. Null before a search. */
   query: string;
   answers: Answer[] | null;
@@ -192,6 +197,8 @@ export function TodayScreen({
         )}
       </section>
 
+      <ThanksCards pulse={thanks} />
+
       <Link href="/plans" className="lift flex items-center gap-3 rounded-3xl bg-surface p-4">
         <PlanGlyph kind="holiday" size={40} />
         <span className="min-w-0 flex-1 leading-snug">
@@ -264,7 +271,7 @@ export function TodayScreen({
         <BadgeStrip badges={game.badges} />
         <JarStrip balance={jar} />
         <p className="text-xs text-muted">
-          Only you see your goal, badges and rewards. The garden belongs to the whole family.
+          Only you see your goal, badges and jar. The garden belongs to the whole family.
         </p>
       </section>
 

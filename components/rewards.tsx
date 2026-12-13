@@ -124,7 +124,7 @@ export function Celebration({ title, onClose }: { title: string; onClose?: () =>
         <h2 id="celebrate-title" className="text-2xl leading-tight">
           {title}
         </h2>
-        <p className="text-muted">Earned with the care you give. Enjoy it.</p>
+        <p className="text-muted">Earned with the care you give. The other parent can see what you earned and say thanks.</p>
         <button type="button" autoFocus className={buttonClass("primary", "w-full")} onClick={close}>
           Back to my rewards
         </button>

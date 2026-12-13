@@ -29,15 +29,27 @@ Direction from the owner, after a simulated test panel: answer "who did what" in
   - `tests/db/plans.test.ts`: 5 database tests. Another family sees and writes nothing. The link shows one plan with first names only. Parents can't rewrite answers or expiry. A switched-off link stops. Joining works once.
   - A browser test: search, make a holiday plan, send it, and the other parent asks for a change without an account.
 
-### Waiting on the owner
+### Thank-yous between parents
 
-- Calendar subscribe link (a link that keeps a phone calendar updated): not built. It would not expire and would show the whole schedule, which breaks the share-link rule. Calendar files are built instead.
-- Shared thank-yous: not built yet. Rewards stay private as in PR #10 until the owner picks how thank-yous should work.
-- "Care schedule" is used instead of "custody schedule", to keep legal words out of the app. Easy to change.
+- When a parent claims a treat from their jar, the other parent sees a card on Today: "Sam earned a lie-in", with "Say thanks" and "Make it a gift".
+- A gift is a short promise in the parent's own words, such as "I'll take the morning so you can sleep in" (up to 120 characters).
+- The parent who earned it sees the thanks or gift on Today and next to the claim in Rewards.
+- One parent at a time: no totals, no costs shown to the other parent, nothing side by side.
+- New migration `20261216000000_thanks.sql` (not applied yet). Tests prove a parent from another family cannot read or send thanks, and nobody can thank themselves.
+
+### Answered by the owner
+
+- Calendar: one-off "Add to calendar" files only. No subscribe link for now.
+- Thank-yous: built as above.
+- "Care schedule" stays.
+
+### Still to confirm
+
+- Joining from a plan link gives full parent access (off by default, works once).
 
 ### Decisions
 
-- Joining from a plan link gives full parent access, so it is off by default, works once, and the screen says to send it only to the other parent.
+- Joining from a plan link gives full parent access, so it is off by default, works once, and the screen says to send it only to the other parent. Waiting for the owner to confirm.
 - Quick answer looks back 90 days to stay quick; older entries are in the Log.
 - Item names can include things like "inhaler". The app still asks for no health details; it only searches what parents typed.
 

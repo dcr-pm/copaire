@@ -5,7 +5,7 @@ import { getHousehold } from "@/lib/data/household";
 import { getGame } from "@/lib/data/game";
 import { circleFromHousehold, getCirclePulse } from "@/lib/data/circle";
 import { getTodayView } from "@/lib/data/today";
-import { getJarBalance } from "@/lib/data/rewards";
+import { getJarBalance, getThanksPulse } from "@/lib/data/rewards";
 import { getQuickAnswer } from "@/lib/data/quick-answer";
 import { parseQuery } from "@/lib/quick-answer";
 import { AppNav } from "@/components/app-nav";
@@ -32,11 +32,12 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
-  const [view, game, circle, jar, params] = await Promise.all([
+  const [view, game, circle, jar, thanks, params] = await Promise.all([
     getTodayView(household),
     getGame(household),
     getCirclePulse(circleFromHousehold(household)),
     getJarBalance(household),
+    getThanksPulse(household),
     searchParams,
   ]);
   const query = parseQuery(params.q);
@@ -51,5 +52,5 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         : params.removed === "1"
           ? "Deleted."
           : null;
-  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} jar={jar} query={query} answers={answers} notice={notice} tour={params.tour === "1"} />;
+  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} jar={jar} thanks={thanks} query={query} answers={answers} notice={notice} tour={params.tour === "1"} />;
 }

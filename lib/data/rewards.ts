@@ -4,7 +4,8 @@ import { getSession } from "./session";
 import { UserFacingError, type Household } from "./types";
 
 export type Reward = { id: string; title: string; tier: Tier };
-export type Claim = { id: string; title: string; tier: ClaimTier; cost: number; claimedAt: Date };
+export type Thanks = { from: string; gift: string | null; at: Date };
+export type Claim = { id: string; title: string; tier: ClaimTier; cost: number; claimedAt: Date; thanks: Thanks[] };
 
 export type RewardsView = {
   /** Flowers in the signed-in parent's own jar. Never shown to anyone else. */
@@ -30,12 +31,33 @@ async function jar(household: Household): Promise<{ earned: number; spent: numbe
       .select("id", { count: "exact", head: true })
       .eq("family_id", household.family.id)
       .eq("done_by_member_id", household.me.id),
-    supabase.from("reward_claim").select("id, title, tier, cost, claimed_at").order("claimed_at", { ascending: false }),
+    supabase
+      .from("reward_claim")
+      .select("id, title, tier, cost, claimed_at, claim_thanks(from_member_id, gift, created_at)")
+      .order("claimed_at", { ascending: false }),
   ]);
   if (done.error || claims.error) throw new Error("Could not load rewards");
-  const list = (claims.data as { id: string; title: string; tier: ClaimTier; cost: number; claimed_at: string }[]).map(
-    (c) => ({ id: c.id, title: c.title, tier: c.tier, cost: c.cost, claimedAt: new Date(c.claimed_at) }),
-  );
+  const nameOf = new Map(household.members.map((m) => [m.id, m.displayName]));
+  type Row = {
+    id: string;
+    title: string;
+    tier: ClaimTier;
+    cost: number;
+    claimed_at: string;
+    claim_thanks: { from_member_id: string; gift: string | null; created_at: string }[] | null;
+  };
+  const list = (claims.data as unknown as Row[]).map((c) => ({
+    id: c.id,
+    title: c.title,
+    tier: c.tier,
+    cost: c.cost,
+    claimedAt: new Date(c.claimed_at),
+    thanks: (c.claim_thanks ?? []).map((t) => ({
+      from: nameOf.get(t.from_member_id) ?? "The other parent",
+      gift: t.gift,
+      at: new Date(t.created_at),
+    })),
+  }));
   return { earned: done.count ?? 0, spent: list.reduce((n, c) => n + c.cost, 0), claims: list };
 }
 
@@ -109,7 +131,14 @@ async function insertClaim(household: Household, title: string, tier: ClaimTier)
     if (error.message.includes("Not enough flowers")) throw new UserFacingError(SHORT);
     throw new Error("Could not claim the reward");
   }
-  return { id: data.id, title: data.title, tier: data.tier, cost: data.cost ?? tierCost(tier), claimedAt: new Date(data.claimed_at) };
+  return {
+    id: data.id,
+    title: data.title,
+    tier: data.tier,
+    cost: data.cost ?? tierCost(tier),
+    claimedAt: new Date(data.claimed_at),
+    thanks: [],
+  };
 }
 
 /** Puts the flowers back, for a claim made by mistake. */
@@ -117,4 +146,54 @@ export async function undoClaim(id: string): Promise<void> {
   const { supabase } = await session();
   const { error } = await supabase.from("reward_claim").delete().eq("id", id);
   if (error) throw new Error("Could not undo the claim");
+}
+
+// ---------------------------------------------------------------- thank-yous between parents
+
+/** A treat the other parent claimed, waiting for a thank-you. One at a time, never totals. */
+export type TreatToThank = { claimId: string; earnedBy: string; title: string };
+
+/** What Today shows about thank-yous: one to give, and the newest one received. */
+export type ThanksPulse = {
+  toGive: TreatToThank | null;
+  received: { from: string; title: string; gift: string | null } | null;
+};
+
+export async function getThanksPulse(household: Household): Promise<ThanksPulse> {
+  const { supabase } = await session();
+  const since = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const [give, got] = await Promise.all([
+    supabase.rpc("treats_to_thank", { fid: household.family.id }),
+    supabase
+      .from("claim_thanks")
+      .select("from_member_id, gift, created_at, reward_claim!inner(title, member_id)")
+      .eq("reward_claim.member_id", household.me.id)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(1),
+  ]);
+  if (give.error || got.error) throw new Error("Could not load thank-yous");
+  const next = (give.data as { claim_id: string; earned_by: string; title: string; thanked_at: string | null }[]).find(
+    (t) => t.thanked_at === null,
+  );
+  const r = (got.data as unknown as { from_member_id: string; gift: string | null; reward_claim: { title: string } }[])[0];
+  return {
+    toGive: next ? { claimId: next.claim_id, earnedBy: next.earned_by, title: next.title } : null,
+    received: r
+      ? {
+          from: household.members.find((m) => m.id === r.from_member_id)?.displayName ?? "The other parent",
+          title: r.reward_claim.title,
+          gift: r.gift,
+        }
+      : null,
+  };
+}
+
+export async function sayThanks(household: Household, claimId: string, gift: string | null): Promise<void> {
+  const { supabase } = await session();
+  const { error } = await supabase.from("claim_thanks").insert({ family_id: household.family.id, claim_id: claimId, gift });
+  if (error) {
+    if (error.code === "23505") throw new UserFacingError("You already thanked them for this one.");
+    throw new Error("Could not send the thanks");
+  }
 }

@@ -81,3 +81,11 @@ export function parseReward(raw: { title: unknown; tier: unknown }): Parsed<{ ti
 
 /** Most rewards one parent can keep. Matches the database limit. */
 export const REWARD_LIMIT = 30;
+
+/** A gift offered with a thank-you, like "I'll take the morning so you can sleep in". Optional. */
+export function parseGift(raw: unknown): Parsed<string | null> {
+  const gift = clean(raw);
+  if (!gift) return { ok: true, value: null };
+  if (gift.length > 120) return { ok: false, error: "Keep the gift to 120 characters." };
+  return { ok: true, value: gift };
+}

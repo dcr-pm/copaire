@@ -102,6 +102,17 @@ export function RewardsScreen({ view, timeZone }: { view: RewardsView; timeZone:
                     {formatLocalDate(localDate(c.claimedAt, timeZone), { weekday: "short", month: "short", day: "numeric" })} ·{" "}
                     {c.cost} flowers
                   </span>
+                  {c.thanks.map((t) => (
+                    <span key={t.from} className="mt-1 block text-sm text-goal">
+                      {t.gift ? (
+                        <>
+                          {t.from}&apos;s gift: &ldquo;{t.gift}&rdquo;
+                        </>
+                      ) : (
+                        <>{t.from} said thanks</>
+                      )}
+                    </span>
+                  ))}
                 </span>
                 <RewardForm>
                   <Button variant="quiet" type="submit" name="op" value={`undo:${c.id}`} className="text-sm" aria-label={`Undo claim: ${c.title}`}>
@@ -115,8 +126,8 @@ export function RewardsScreen({ view, timeZone }: { view: RewardsView; timeZone:
       </section>
 
       <p className="text-xs text-muted">
-        Your jar, rewards and claims are yours alone. The other parent has their own and never sees yours. Flowers come
-        from the entries you log: {view.earned} so far.
+        Your jar and your list of treats are yours alone. When you claim a treat, the other parent sees what you earned
+        and can say thanks, or offer a gift. Flowers come from the entries you log: {view.earned} so far.
       </p>
     </>
   );

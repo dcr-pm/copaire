@@ -2,9 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { requireHousehold } from "@/lib/data/household";
-import { addReward, claimReward, claimTopPrize, removeReward, undoClaim, updateReward } from "@/lib/data/rewards";
+import { addReward, claimReward, claimTopPrize, removeReward, sayThanks, undoClaim, updateReward } from "@/lib/data/rewards";
+import { refresh } from "next/cache";
 import { UserFacingError } from "@/lib/data/types";
-import { parseReward, parseRewardTitle } from "@/lib/rewards";
+import { parseGift, parseReward, parseRewardTitle } from "@/lib/rewards";
 import { attempt } from "./result";
 
 export type RewardFormState = { error: string | null; key: number };
@@ -53,4 +54,20 @@ export async function rewardAction(_prev: RewardFormState, formData: FormData): 
   });
   if (!result.ok) return { error: result.error, key: Date.now() };
   redirect(`/rewards?${result.value}`);
+}
+
+export type ThanksState = { error: string | null; sent: string | null };
+
+/** Thanks for a treat the other parent earned, with an optional gift. */
+export async function thanksAction(_prev: ThanksState, formData: FormData): Promise<ThanksState> {
+  const result = await attempt(async () => {
+    const household = await requireHousehold();
+    const gift = parseGift(formData.get("gift"));
+    if (!gift.ok) throw new UserFacingError(gift.error);
+    await sayThanks(household, String(formData.get("claim") ?? ""), gift.value);
+    return gift.value ? "Gift sent. They'll see it next time they open Copaire." : "Thanks sent.";
+  });
+  if (!result.ok) return { error: result.error, sent: null };
+  refresh();
+  return { error: null, sent: result.value };
 }

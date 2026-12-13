@@ -52,7 +52,10 @@ export const TOUR_STEPS: Step[] = [
     tab: null,
     title: "On your own, or together",
     body: "Copaire is fully useful to one parent. When you're ready, send the other parent a plan from Calendar. They can answer without an account, and join if you let them.",
-    points: ["Your own rewards jar is under Just for you on Today."],
+    points: [
+      "Your own rewards jar is under Just for you on Today.",
+      "When one of you claims a treat, the other can say thanks or offer a gift.",
+    ],
   },
 ];
 

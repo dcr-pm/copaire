@@ -22,7 +22,7 @@ const FUN = [
   },
   {
     title: "Rewards you choose",
-    text: `Each entry you log adds a flower to your own jar. Treats start at ${TIERS[0].cost} flowers, and the top prize, ${TOP_PRIZE.label.toLowerCase()}, is ${TOP_PRIZE.cost}.`,
+    text: `Each entry you log adds a flower to your own jar. When you claim a treat, the other parent can say thanks or turn it into a gift. Treats start at ${TIERS[0].cost} flowers, and the top prize, ${TOP_PRIZE.label.toLowerCase()}, is ${TOP_PRIZE.cost}.`,
     tone: "bg-sun-soft",
   },
   {
@@ -38,7 +38,7 @@ const PROMISES = [
   "It's fully useful to one parent alone. The other parent can answer a plan without an account.",
   "Plan links open one plan only, and stop working after 30 days.",
   "Children are stored by first name or nickname only.",
-  "Your rewards, goal and badges are private to you.",
+  "Your goal, badges and reward jar are private. A claimed treat is shared one at a time, so the other parent can say thanks.",
   "You can export the whole log at any time.",
 ];
 
