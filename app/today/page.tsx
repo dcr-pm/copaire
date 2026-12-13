@@ -6,6 +6,8 @@ import { getGame } from "@/lib/data/game";
 import { circleFromHousehold, getCirclePulse } from "@/lib/data/circle";
 import { getTodayView } from "@/lib/data/today";
 import { getJarBalance } from "@/lib/data/rewards";
+import { getQuickAnswer } from "@/lib/data/quick-answer";
+import { parseQuery } from "@/lib/quick-answer";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toScreenData } from "./screen-data";
@@ -37,6 +39,8 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
     getJarBalance(household),
     searchParams,
   ]);
+  const query = parseQuery(params.q);
+  const answers = query ? await getQuickAnswer(household, query) : null;
   const notice =
     params.added === "1"
       ? "Item added."
@@ -45,5 +49,5 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         : params.removed === "1"
           ? "Deleted."
           : null;
-  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} jar={jar} notice={notice} tour={params.tour === "1"} />;
+  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} jar={jar} query={query} answers={answers} notice={notice} tour={params.tour === "1"} />;
 }

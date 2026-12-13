@@ -13,6 +13,8 @@ import type { Game } from "@/lib/data/game";
 import type { CirclePulse } from "@/lib/data/circle";
 import { Pip } from "@/components/pip";
 import { Tour } from "@/components/tour";
+import type { Answer } from "@/lib/data/quick-answer";
+import { QuickAnswerBox } from "./quick-answer-box";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
@@ -22,6 +24,8 @@ export function TodayScreen({
   game,
   circle,
   jar,
+  query,
+  answers,
   notice,
   tour,
 }: {
@@ -30,6 +34,9 @@ export function TodayScreen({
   circle: CirclePulse;
   /** Flowers in the signed-in parent's own reward jar. */
   jar: number;
+  /** What was typed in the quick answer box, and what it found. Null before a search. */
+  query: string;
+  answers: Answer[] | null;
   notice: string | null;
   /** Start the tour again, from "Replay the tour". */
   tour: boolean;
@@ -72,6 +79,8 @@ export function TodayScreen({
           Add item
         </Link>
       </header>
+
+      <QuickAnswerBox query={query} answers={answers} />
 
       {game.garden.flowers < 5 ? <HowItWorks compact /> : null}
 
