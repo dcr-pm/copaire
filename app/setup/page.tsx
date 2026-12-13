@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
+import { getCircle } from "@/lib/data/circle";
+import { pendingJoin } from "@/lib/join-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pip } from "@/components/pip";
 import { SetupForm } from "./setup-form";
@@ -30,5 +32,9 @@ async function SetupGate() {
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household !== "no-family") redirect("/today");
+  // Invited to someone's family circle: go there, or finish joining, instead of starting a family.
+  if ((await getCircle()) !== "none") redirect("/circle");
+  const join = await pendingJoin();
+  if (join) redirect(`/join/${join}`);
   return <SetupForm />;
 }

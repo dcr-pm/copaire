@@ -79,7 +79,14 @@ function BadgeGlyph({ k, colour }: { k: string; colour: string }) {
 }
 
 /** The family garden's level and how close the next one is. Shared, never split by parent. */
-export function GardenLevelBar({ garden }: { garden: GardenLevel }) {
+export function GardenLevelBar({
+  garden,
+  counts = "Anything either of you marks done counts.",
+}: {
+  garden: GardenLevel;
+  /** What grows it, in a word for whoever is looking. */
+  counts?: string;
+}) {
   const pct = Math.round(levelProgress(garden) * 100);
   return (
     <div className="flex flex-col gap-1.5">
@@ -104,7 +111,7 @@ export function GardenLevelBar({ garden }: { garden: GardenLevel }) {
       <p className="text-xs text-muted">
         {garden.next === null
           ? "The garden is in full bloom."
-          : `${garden.next - garden.flowers} more to grow it into a ${garden.nextName?.toLowerCase()}. Anything either of you marks done counts.`}
+          : `${garden.next - garden.flowers} more to grow it into a ${garden.nextName?.toLowerCase()}. ${counts}`}
       </p>
     </div>
   );

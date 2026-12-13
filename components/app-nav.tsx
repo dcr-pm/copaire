@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { CalendarIcon, HomeIcon, ListIcon, SparkIcon, SunIcon } from "@/components/ui/icons";
+import { CalendarIcon, HomeIcon, ListIcon, PeopleIcon, SparkIcon, SunIcon } from "@/components/ui/icons";
 
 const TABS = [
   { key: "today", href: "/today", label: "Today", Icon: SunIcon },
   { key: "calendar", href: "/calendar", label: "Calendar", Icon: CalendarIcon },
   { key: "log", href: "/log", label: "Log", Icon: ListIcon },
   { key: "recap", href: "/recap", label: "Recap", Icon: SparkIcon },
+  { key: "circle", href: "/circle", label: "Circle", Icon: PeopleIcon },
   { key: "family", href: "/family", label: "Family", Icon: HomeIcon },
 ] as const;
 
@@ -33,7 +34,7 @@ export function AppNav({ current }: { current: Tab }) {
                   active ? "text-accent" : "text-muted"
                 }`}
               >
-                <span className={`flex h-8 w-12 items-center justify-center rounded-full ${active ? "bg-accent-soft" : ""}`}>
+                <span className={`flex h-8 w-11 items-center justify-center rounded-full ${active ? "bg-accent-soft" : ""}`}>
                   <Icon />
                 </span>
                 {label}

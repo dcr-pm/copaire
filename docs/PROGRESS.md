@@ -1,5 +1,33 @@
 # Progress
 
+## Family Circle, first version
+
+Status: built on branch `claude/family-circle`, pull request open, not merged. Its migration (`supabase/migrations/20261213000000_family_circle.sql`) is NOT applied to the live database. It needs the owner's yes first.
+
+Plan: the "Copaire family circle plan" doc. Scope for this version: invites, a private feed, three small games on top of the garden, and a family streak. No billing.
+
+### Done
+
+- Invites (parents only): Circle > Invite. Give a name and who they are (grandparent, sitter, older child, someone else) and get a link to send. A link works once, lasts 7 days, and only its hash is stored. Parents see open invites (and can cancel them) and who is in the circle (and can remove them). Up to 10 people besides the parents.
+- Joining: the link opens a page that explains Copaire, then "Sign in to join". After sign-in (email, or guest while that is on) they land back on the invite, confirm their name and join. An account already in a family can't join another one yet.
+- Circle members see only the circle. They are kept in their own table, not as parents, so every existing rule for the log, calendar, children and settings still admits parents only. They have no bottom bar; they see the circle screen, can sign out or leave (which removes their posts).
+- Family feed: short notes and drawings, newest first, no algorithm. Authors delete their own posts; parents can delete any post.
+- Garden boost: everyone can water the shared garden once a day. A water adds a flower on days the parents logged care. The garden level on Today includes these.
+- Weekly family challenge: a parent sets one small goal for the week (for example "Screen-free dinner, 3 days"). Anyone checks in once a day. Progress counts days with a check-in, by anyone, so it is a team score. Today's check-ins show as names, never as counts per person.
+- Today's drawing: a new idea each day ("Draw a rocket going to space"). A simple drawing board with 7 colours, 3 pen sizes, undo and clear. Drawings are saved as pen strokes, not image files.
+- Family streak: days in a row that anyone posted, watered, checked in or logged care. Shown on the circle screen and on Today. A missed day resets it quietly.
+- New Circle tab in the bottom bar for parents. Today has a small circle card with the streak.
+- Tests: `tests/db/circle.test.ts` (11 database tests: circle members can't read the log, items, children or settings; another family sees and writes nothing; invites work once; authors and times are set by the server), `lib/circle.test.ts` (14 logic tests), and a browser test where a parent invites a grandparent who joins, waters, checks in and draws.
+
+### Decisions
+
+- Text and drawings only, no photo uploads. The project rules say not to store photos of children, and photos also need storage and moderation. Photos can come later if the owner wants them, with a privacy check first.
+- "Older child" members get the same circle access as a grandparent, and nothing else. No age or birthdate is asked. The SPEC's out-of-scope list includes "accounts for children" and "chat or messaging". The owner asked for both kinds of thing in this version, so they are built narrowly. The SPEC should be updated if the owner keeps them.
+- Tagging a post to a day's log is left for later, because circle members must not see the log.
+- One family per account for now, for circle members as for parents. A grandparent with two families would need two sign-ins until this changes.
+- Guest sign-in is unchanged. Turning it off still needs the owner's yes.
+- Export of circle posts and per-family deletion of circle data come with the data export and delete work. Leaving or being removed already deletes a person's posts.
+
 ## Migration history matched to the live database
 
 The live database already had PR #4's migration (`20261211000000_milestone2_5_game_and_money.sql`), applied by hand on 11 December, although PR #4 was never merged. Supabase refused new migrations until main listed it too. Owner's choice: copy the file into main exactly as it is. This changes nothing in the live database. Its tables (expenses, settlements, badge awards, care sessions) exist in the database, but the app doesn't use them, and expenses remain out of scope.

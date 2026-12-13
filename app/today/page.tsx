@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
 import { getGame } from "@/lib/data/game";
+import { circleFromHousehold, getCirclePulse } from "@/lib/data/circle";
 import { getTodayView } from "@/lib/data/today";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,7 +29,12 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
-  const [view, game, params] = await Promise.all([getTodayView(household), getGame(household), searchParams]);
+  const [view, game, circle, params] = await Promise.all([
+    getTodayView(household),
+    getGame(household),
+    getCirclePulse(circleFromHousehold(household)),
+    searchParams,
+  ]);
   const notice =
     params.added === "1"
       ? "Item added."
@@ -37,5 +43,5 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         : params.removed === "1"
           ? "Deleted."
           : null;
-  return <TodayScreen data={toScreenData(view)} game={game} notice={notice} />;
+  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} notice={notice} />;
 }

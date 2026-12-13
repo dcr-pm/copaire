@@ -81,3 +81,14 @@ export function ChevronIcon({ className = "h-5 w-5", dir = "right" }: IconProps 
     </Svg>
   );
 }
+
+export function PeopleIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" />
+      <circle cx="17" cy="9" r="2.5" />
+      <path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4" />
+    </Svg>
+  );
+}
