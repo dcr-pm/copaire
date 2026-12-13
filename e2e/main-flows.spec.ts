@@ -269,9 +269,10 @@ test("a new parent takes the tour, then earns and claims a reward", async ({ pag
     await expect(page.getByRole("button", { name: /^Undo \(/ })).toBeVisible();
     await page.clock.fastForward("00:11");
   }
-  await page.getByRole("link", { name: /Your rewards/ }).click();
+  // Ten flowers is enough for a small treat, and Today says so.
+  await expect(page.getByText("A treat is ready to claim.").filter({ visible: true })).toBeVisible();
+  await page.getByRole("link", { name: /Your rewards/ }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { name: "Your rewards" })).toBeVisible();
-  await expect(page.getByText("A treat is ready", { exact: false })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /10\s*flowers in your jar/ })).toBeVisible();
 
   // Add one of your own, then claim a small treat.
