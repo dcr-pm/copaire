@@ -8,10 +8,11 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { CheckIcon, ChevronIcon, RepeatIcon } from "@/components/ui/icons";
 import { Notice } from "@/components/ui/notice";
 import { Garden } from "@/components/garden";
-import { BadgeIcon, BadgeStrip, GoalRing, HowItWorks, Petals, goalLine } from "@/components/game";
+import { BadgeIcon, BadgeStrip, GoalRing, HowItWorks, JarStrip, Petals, goalLine } from "@/components/game";
 import type { Game } from "@/lib/data/game";
 import type { CirclePulse } from "@/lib/data/circle";
 import { Pip } from "@/components/pip";
+import { Tour } from "@/components/tour";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
@@ -20,12 +21,18 @@ export function TodayScreen({
   data,
   game,
   circle,
+  jar,
   notice,
+  tour,
 }: {
   data: ScreenData;
   game: Game;
   circle: CirclePulse;
+  /** Flowers in the signed-in parent's own reward jar. */
+  jar: number;
   notice: string | null;
+  /** Start the tour again, from "Replay the tour". */
+  tour: boolean;
 }) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +61,7 @@ export function TodayScreen({
 
   return (
     <>
+      <Tour replay={tour} />
       <header className="flex items-center gap-3">
         <Pip mood={data.items.length > 0 && left === 0 ? "happy" : "idle"} size={56} hopKey={hopKey} />
         <div className="min-w-0 flex-1">
@@ -163,7 +171,10 @@ export function TodayScreen({
           </p>
         </div>
         <BadgeStrip badges={game.badges} />
-        <p className="text-xs text-muted">Only you see your goal and badges. The garden belongs to the whole family.</p>
+        <JarStrip balance={jar} />
+        <p className="text-xs text-muted">
+          Only you see your goal, badges and rewards. The garden belongs to the whole family.
+        </p>
       </section>
 
       {data.alsoDone.length > 0 ? (

@@ -11,6 +11,8 @@ import type { Household } from "@/lib/data/types";
 import { addDays, formatWeekRange } from "@/lib/time";
 import { AppNav } from "@/components/app-nav";
 import { RecapCard } from "@/components/recap-card";
+import { JarStrip } from "@/components/game";
+import { getJarBalance } from "@/lib/data/rewards";
 import { buttonClass } from "@/components/ui/button";
 import { ChevronIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,13 +89,18 @@ async function RecapContent({ searchParams }: Pick<PageProps<"/recap">, "searchP
 }
 
 async function MyWeek({ household, weekStart }: { household: Household; weekStart: string }) {
-  const [recap, game] = await Promise.all([getMyRecap(household, weekStart), getGame(household)]);
+  const [recap, game, jar] = await Promise.all([
+    getMyRecap(household, weekStart),
+    getGame(household),
+    getJarBalance(household),
+  ]);
   return (
     <>
       <RecapCard recap={recap} name={household.me.displayName} game={game} />
       <Link href={`/recap/print?week=${weekStart}`} className={buttonClass("secondary")}>
         Share recap
       </Link>
+      <JarStrip balance={jar} />
     </>
   );
 }

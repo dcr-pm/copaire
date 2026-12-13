@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { ChevronIcon } from "@/components/ui/icons";
 import { levelProgress, nextBadges, type Badge, type GardenLevel, type WeeklyGoal } from "@/lib/game";
 import { formatLocalDate } from "@/lib/time";
+import { jarLine, nextTarget, progressTo } from "@/lib/rewards";
+import { Jar } from "./rewards";
 
 /* The game layer's building blocks. The garden is shared by the family; goals and
    badges are personal and only shown to the parent they belong to. */
@@ -106,7 +109,7 @@ export function GardenLevelBar({
         aria-valuemax={100}
         aria-valuenow={pct}
       >
-        <div className="h-full rounded-full bg-leaf transition-[width] duration-700" style={{ width: `${Math.max(pct, 3)}%` }} />
+        <div className="shimmer h-full rounded-full bg-leaf transition-[width] duration-700" style={{ width: `${Math.max(pct, 3)}%` }} />
       </div>
       <p className="text-xs text-muted">
         {garden.next === null
@@ -279,6 +282,24 @@ export function BadgeStrip({ badges }: { badges: Badge[] }) {
           {next ? `Next: ${next.title}, ${next.have} of ${next.need}` : "Every badge earned"}
         </span>
       </span>
+    </Link>
+  );
+}
+
+/** Links to the rewards screen with the parent's own jar. Personal, never compared. */
+export function JarStrip({ balance }: { balance: number }) {
+  const next = nextTarget(balance);
+  const ready = next === null || (next.tier !== "small" && balance >= 10);
+  return (
+    <Link href="/rewards" className={`lift flex items-center gap-3 rounded-3xl bg-surface p-4 ${ready ? "ready-pulse" : ""}`}>
+      <Jar fill={next ? progressTo(balance, next.cost) : 1} flowers={balance} size={40} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-bold">
+          Your rewards · {balance} {balance === 1 ? "flower" : "flowers"}
+        </span>
+        <span className="text-sm text-muted">{ready ? "A treat is ready to claim." : jarLine(balance)}</span>
+      </span>
+      <ChevronIcon className="h-5 w-5 shrink-0 text-muted" />
     </Link>
   );
 }

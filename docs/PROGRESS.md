@@ -1,8 +1,46 @@
 # Progress
 
+## Rewards, more game feel, and an in-app guide
+
+Status: built on branch `claude/rewards-and-tour`, pull request open, not merged. Its migration (`supabase/migrations/20261214000000_rewards.sql`) is NOT applied to the live database. Merging the pull request applies it, so merging needs the owner's yes.
+
+### Done
+
+- Rewards screen (`/rewards`, linked from "Just for you" on Today, from Recap and from Family). Each parent has a flower jar: one flower for every entry they log. They spend flowers on treats of their own choosing.
+- Three tiers: small treats (10 flowers), bigger treats (30), big days (75). Plus one top prize, "Anything you like" (250). Nobody sets the top prize in advance. The parent who reaches it types what they want when they claim it.
+- Starter ideas, added once for each parent: a foot massage, a lie-in, a coffee out on my own; breakfast in bed, a day off laundry, a drink with friends, a day at the garage; a spa day, a golf day. Every reward can be edited, moved to another tier or removed, and new ones can be added (up to 30).
+- Claiming a reward opens a celebration. Past claims are listed, and a claim made by mistake can be undone, which puts the flowers back.
+- More game feel, building on the current look:
+  - Numbers count up.
+  - Progress bars have a soft shimmer.
+  - Cards rise in and lift when tapped.
+  - Anything ready to claim pulses gently.
+  - Claims burst with confetti.
+  - All of it switches off when the phone asks for reduced motion.
+- First-run tour on Today: a welcome, then one step per tab in the bottom bar (Today, Calendar, Log, Recap, Circle, Family), each saying what the tab is for and what you can do there, then a last step on rewards.
+  - People can skip it, go back, or press Escape.
+  - It can be replayed from Family or from the About page.
+- "What Copaire is about" page (`/about`): why the app exists, how it works, every tab, the fun parts, and the app's promises.
+  - It's open to everyone, signed in or not.
+  - It's linked from the welcome page, Family and the tour.
+- Tests:
+  - `tests/db/rewards.test.ts`: 5 database tests. Another parent and another family can't see or add rewards. The price is set by the server. A claim is refused when the jar is short. Starter ideas are added only once.
+  - `lib/rewards.test.ts`: 5 logic tests.
+  - A browser test: a new parent takes the whole tour, replays it, logs ten entries, adds and claims a reward, and undoes the claim.
+
+### Decisions
+
+- Rewards are private to each parent. The other parent never sees another parent's jar, rewards or claims, so nothing can be compared. The jar counts only your own entries; nothing is added to log entries themselves.
+- The starter ideas are one mixed list for every parent, not split into "dad" and "mum" lists. Each parent edits their own copy. The owner may prefer split defaults; easy to change.
+- Prices are fixed in the database (10, 30, 75, 250), and the database checks the jar before accepting a claim. The device can't change a price.
+- Undoing a claim is allowed, for mistakes.
+- Tour progress is remembered on the device, so a new phone shows the tour once more.
+- The SPEC's out-of-scope list has "rewards or accounts for children". These rewards are for parents, so they don't conflict, but the SPEC should mention them if the owner keeps them.
+- Rewards and claims are not in the log export yet. They should join the export and delete work.
+
 ## Family Circle, first version
 
-Status: built on branch `claude/family-circle`, pull request open, not merged. Its migration (`supabase/migrations/20261213000000_family_circle.sql`) is NOT applied to the live database. It needs the owner's yes first.
+Status: merged and live. Its migration was applied by the migration workflow when the pull request merged.
 
 Plan: the "Copaire family circle plan" doc. Scope for this version: invites, a private feed, three small games on top of the garden, and a family streak. No billing.
 

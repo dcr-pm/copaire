@@ -18,6 +18,9 @@ async function signUp(page: Page) {
   await page.getByLabel("Child 1").filter({ visible: true }).fill("Mia");
   await page.getByRole("button", { name: "Finish setup" }).click();
   await page.waitForURL("**/today");
+  // The first-run tour opens on a new device. Most tests skip it; one walks through it.
+  await page.getByRole("button", { name: "Skip the tour" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Copaire" })).toHaveCount(0);
 }
 
 test("set up, plan a repeating item, and keep a record", async ({ page }) => {
@@ -224,4 +227,60 @@ test("a parent invites a grandparent into the family circle, and they play toget
   await expect(page.getByText(/Checked in today: Grandma Jo/).filter({ visible: true })).toBeVisible();
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/winner|leaderboard|score|!/i);
+});
+
+test("a new parent takes the tour, then earns and claims a reward", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try it without email" }).click();
+  await page.waitForURL("**/setup");
+  await page.getByLabel("Your name").filter({ visible: true }).fill("Sam");
+  await page.getByLabel("Child 1").filter({ visible: true }).fill("Leo");
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await page.waitForURL("**/today");
+
+  // The tour walks round every tab in the bottom bar.
+  await expect(page.getByRole("dialog", { name: "Welcome to Copaire" })).toBeVisible();
+  await page.getByRole("button", { name: "Show me round" }).click();
+  for (const tab of ["Today", "Calendar", "Log", "Recap", "Circle", "Family"]) {
+    await expect(page.getByRole("dialog", { name: tab, exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  await expect(page.getByRole("dialog", { name: "One more thing: rewards" })).toBeVisible();
+  await page.getByRole("button", { name: "Start using Copaire" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // It doesn't come back on its own, but it can be replayed from Family.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /today|quiet day/i }).first()).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Welcome to Copaire" })).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Family" }).click();
+  await page.getByRole("link", { name: "Replay the tour" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Copaire" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip the tour" }).click();
+
+  // Ten logged entries put ten flowers in the jar.
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole("button", { name: "+ Did something else" }).click();
+    await page.getByRole("button", { name: "Meal", exact: true }).click();
+    await page.getByRole("button", { name: "Save for Leo" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await page.getByRole("link", { name: /Your rewards/ }).click();
+  await expect(page.getByRole("heading", { name: "Your rewards" })).toBeVisible();
+  await expect(page.getByText("A treat is ready", { exact: false })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /10\s*flowers in your jar/ })).toBeVisible();
+
+  // Add one of your own, then claim a small treat.
+  await page.getByLabel("What's the treat?").filter({ visible: true }).fill("A swim on my own");
+  await page.getByRole("button", { name: "Add reward" }).click();
+  await expect(page.getByText("Reward added.").filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: "Claim A swim on my own" }).click();
+  await expect(page.getByRole("dialog", { name: "A swim on my own" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to my rewards" }).click();
+  await expect(page.getByRole("heading", { name: /0\s*flowers in your jar/ })).toBeVisible();
+
+  // A claim made by mistake can be undone.
+  await page.getByRole("button", { name: "Undo claim: A swim on my own" }).click();
+  await expect(page.getByText("Claim undone.", { exact: false }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /10\s*flowers in your jar/ })).toBeVisible();
 });

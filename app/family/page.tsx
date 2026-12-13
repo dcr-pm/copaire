@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
 import { getHousehold } from "@/lib/data/household";
 import { AppNav } from "@/components/app-nav";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FamilyForm } from "./family-form";
 
@@ -43,6 +44,23 @@ async function FamilyContent() {
       <p className="text-sm text-muted">
         Adding the other parent&apos;s name lets you assign items to them. It doesn&apos;t invite them or create an account.
       </p>
+      <section aria-labelledby="help-heading" className="flex flex-col gap-2 rounded-3xl bg-surface p-4">
+        <h2 id="help-heading" className="text-lg">
+          Getting around
+        </h2>
+        <p className="text-sm text-muted">New here, or showing someone else? Take the short tour of the tabs again.</p>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/today?tour=1" className={buttonClass("primary")}>
+            Replay the tour
+          </Link>
+          <Link href="/about" className={buttonClass("secondary")}>
+            What Copaire is about
+          </Link>
+        </div>
+        <Link href="/rewards" className="min-h-11 content-center text-sm font-bold text-accent">
+          Edit your rewards
+        </Link>
+      </section>
       <form action={signOut} className="flex items-center justify-between rounded-3xl bg-surface px-4 py-2 text-sm">
         <span className="text-muted">Signed in as {me.displayName}</span>
         <Button variant="quiet" type="submit">

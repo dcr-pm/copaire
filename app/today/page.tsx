@@ -5,6 +5,7 @@ import { getHousehold } from "@/lib/data/household";
 import { getGame } from "@/lib/data/game";
 import { circleFromHousehold, getCirclePulse } from "@/lib/data/circle";
 import { getTodayView } from "@/lib/data/today";
+import { getJarBalance } from "@/lib/data/rewards";
 import { AppNav } from "@/components/app-nav";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toScreenData } from "./screen-data";
@@ -29,10 +30,11 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const household = await getHousehold();
   if (household === "signed-out") redirect("/sign-in");
   if (household === "no-family") redirect("/setup");
-  const [view, game, circle, params] = await Promise.all([
+  const [view, game, circle, jar, params] = await Promise.all([
     getTodayView(household),
     getGame(household),
     getCirclePulse(circleFromHousehold(household)),
+    getJarBalance(household),
     searchParams,
   ]);
   const notice =
@@ -43,5 +45,5 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
         : params.removed === "1"
           ? "Deleted."
           : null;
-  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} notice={notice} />;
+  return <TodayScreen data={toScreenData(view)} game={game} circle={circle} jar={jar} notice={notice} tour={params.tour === "1"} />;
 }
