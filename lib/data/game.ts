@@ -9,7 +9,7 @@ import type { Household } from "./types";
 const MY_ENTRY_LIMIT = 20000;
 
 export type Game = {
-  /** Shared: the whole family's garden. Never split by parent. */
+  /** Shared: the whole family's garden, including circle boosts. Never split by parent. */
   garden: GardenLevel;
   /** Shared: flowers the family grew this week. */
   weekFlowers: number;
@@ -42,7 +42,8 @@ export async function getGame(household: Household): Promise<Game> {
       .eq("done_by_member_id", household.me.id)
       .order("done_at", { ascending: false })
       .limit(MY_ENTRY_LIMIT),
-    session.supabase.from("completion").select("id", { count: "exact", head: true }).eq("family_id", fid),
+    // Every logged entry, plus garden boosts from the family circle on logged days.
+    session.supabase.rpc("circle_garden", { fid, since: today }),
     session.supabase
       .from("completion")
       .select("id", { count: "exact", head: true })
@@ -61,7 +62,7 @@ export async function getGame(household: Household): Promise<Game> {
   const dates = entries.map((x) => x.date);
 
   return {
-    garden: gardenLevel(family.count ?? 0),
+    garden: gardenLevel(Number((family.data as { flowers: number }[] | null)?.[0]?.flowers ?? 0)),
     weekFlowers: week.count ?? 0,
     badges: list,
     newToday: list.filter((b) => b.earnedOn === today),

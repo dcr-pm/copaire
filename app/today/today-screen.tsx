@@ -10,12 +10,23 @@ import { Notice } from "@/components/ui/notice";
 import { Garden } from "@/components/garden";
 import { BadgeIcon, BadgeStrip, GoalRing, HowItWorks, Petals, goalLine } from "@/components/game";
 import type { Game } from "@/lib/data/game";
+import type { CirclePulse } from "@/lib/data/circle";
 import { Pip } from "@/components/pip";
 import type { ScreenData, ScreenItem } from "./screen-data";
 import { QuickAdd } from "./quick-add";
 import { UndoToast, type Toast } from "./undo-toast";
 
-export function TodayScreen({ data, game, notice }: { data: ScreenData; game: Game; notice: string | null }) {
+export function TodayScreen({
+  data,
+  game,
+  circle,
+  notice,
+}: {
+  data: ScreenData;
+  game: Game;
+  circle: CirclePulse;
+  notice: string | null;
+}) {
   const [toast, setToast] = useState<Toast | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -89,6 +100,26 @@ export function TodayScreen({ data, game, notice }: { data: ScreenData; game: Ga
         total={data.items.filter((i) => !i.skipped).length + data.alsoDone.length}
         level={game.garden}
       />
+
+      <Link href="/circle" className="flex items-center gap-3 rounded-3xl bg-goal-soft px-4 py-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-lg font-extrabold text-goal">
+          {circle.streak}
+        </span>
+        <span className="min-w-0 flex-1 leading-snug">
+          <span className="font-bold">
+            {circle.streak === 0 ? "Family circle" : `${circle.streak}-day family streak`}
+          </span>
+          <br />
+          <span className="text-sm text-muted">
+            {circle.members === 0
+              ? "Invite a grandparent or sitter to cheer the family on."
+              : circle.postsToday > 0
+                ? `${circle.postsToday} new ${circle.postsToday === 1 ? "post" : "posts"} today in the circle.`
+                : "See the feed, the challenge and today's drawing."}
+          </span>
+        </span>
+        <ChevronIcon className="h-5 w-5 shrink-0 text-muted" />
+      </Link>
 
 
       {notice ? <Notice>{notice}</Notice> : null}

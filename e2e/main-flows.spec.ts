@@ -157,3 +157,71 @@ test("entries and items can be changed and deleted after they are added", async 
   await expect(page.getByText("Deleted.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Swim club/ })).toHaveCount(0);
 });
+
+test("a parent invites a grandparent into the family circle, and they play together", async ({ page, browser }) => {
+  await signUp(page);
+  const nav = page.getByRole("navigation", { name: "Main" });
+
+  // The parent opens the circle, sets a challenge and makes an invite link.
+  await nav.getByRole("link", { name: "Circle" }).click();
+  await expect(page.getByRole("heading", { name: "Family circle" })).toBeVisible();
+  await expect(page.getByText("Start a family streak today").filter({ visible: true })).toBeVisible();
+  await page.getByLabel("Challenge", { exact: true }).filter({ visible: true }).fill("Screen-free dinner");
+  await page.getByRole("button", { name: "Set challenge" }).click();
+  await expect(page.getByText("Screen-free dinner").filter({ visible: true }).first()).toBeVisible();
+  await page.getByLabel("Share with the circle").filter({ visible: true }).fill("Mia lost a tooth today.");
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(page.getByText("Mia lost a tooth today.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("1-day family streak").filter({ visible: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Invite", exact: true }).click();
+  await page.getByLabel("Their name").filter({ visible: true }).fill("Grandma Jo");
+  await page.getByRole("button", { name: "Make invite link" }).click();
+  const link = await page.getByRole("textbox", { name: "Invite link" }).inputValue();
+  expect(link).toMatch(/\/join\/[A-Za-z0-9_-]{40,}$/);
+  await expect(page.getByText("Send this link to Grandma Jo").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Grandma Jo" }).filter({ visible: true })).toBeVisible();
+
+  // Grandma opens the link on her own phone, signs in, and joins.
+  const gran = await (await browser.newContext()).newPage();
+  await gran.goto(link);
+  await expect(gran.getByRole("heading", { name: "You're invited to a family circle" })).toBeVisible();
+  await gran.getByRole("button", { name: "Sign in to join" }).click();
+  await gran.getByRole("button", { name: "Try it without email" }).click();
+  await expect(gran.getByRole("heading", { name: "Join Ana's family circle" })).toBeVisible();
+  await expect(gran.getByLabel("Your name").filter({ visible: true })).toHaveValue("Grandma Jo");
+  await gran.getByRole("button", { name: "Join the circle" }).click();
+  await gran.waitForURL("**/circle**");
+  await expect(gran.getByText("Welcome to the family circle, Grandma Jo.").filter({ visible: true })).toBeVisible();
+  await expect(gran.getByText("Mia lost a tooth today.").filter({ visible: true })).toBeVisible();
+
+  // She plays: waters the garden, checks in, and posts a drawing.
+  await gran.getByRole("button", { name: "Water the garden" }).click();
+  await expect(gran.getByText("You watered the garden today.").filter({ visible: true })).toBeVisible();
+  await gran.getByRole("button", { name: "Check in today" }).click();
+  await expect(gran.getByText("You checked in today.").filter({ visible: true })).toBeVisible();
+  await gran.getByRole("link", { name: "Draw it" }).click();
+  const board = gran.getByRole("img", { name: /Drawing board/ });
+  const box = (await board.boundingBox())!;
+  await gran.mouse.move(box.x + 40, box.y + 40);
+  await gran.mouse.down();
+  await gran.mouse.move(box.x + 120, box.y + 90, { steps: 8 });
+  await gran.mouse.move(box.x + 200, box.y + 60, { steps: 8 });
+  await gran.mouse.up();
+  await gran.getByRole("button", { name: "Post drawing" }).click();
+  await gran.waitForURL("**/circle?drawn=1");
+  await expect(gran.getByText("Your drawing is in the feed.").filter({ visible: true })).toBeVisible();
+  await expect(gran.getByRole("img", { name: /^Drawing: Draw / }).first()).toBeVisible();
+
+  // The family's own log stays with the parents.
+  await gran.goto("/log");
+  await gran.waitForURL("**/circle");
+  await expect(gran.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+
+  // Back with the parent: Grandma's drawing and check-in show, as a team.
+  await page.goto("/circle");
+  await expect(page.getByText("Grandma Jo").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Checked in today: Grandma Jo/).filter({ visible: true })).toBeVisible();
+  const text = await page.locator("main").innerText();
+  expect(text).not.toMatch(/winner|leaderboard|score|!/i);
+});
