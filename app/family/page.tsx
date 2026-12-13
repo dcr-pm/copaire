@@ -42,7 +42,11 @@ async function FamilyContent() {
         canAddChild={household.children.length < 12}
       />
       <p className="text-sm text-muted">
-        Adding the other parent&apos;s name lets you assign items to them. It doesn&apos;t invite them or create an account.
+        Adding the other parent&apos;s name lets you assign items to them. To bring them in, send them a plan from{" "}
+        <Link href="/plans" className="font-bold text-accent">
+          Calendar, Plans
+        </Link>{" "}
+        and let them join from the link.
       </p>
       <section aria-labelledby="help-heading" className="flex flex-col gap-2 rounded-3xl bg-surface p-4">
         <h2 id="help-heading" className="text-lg">

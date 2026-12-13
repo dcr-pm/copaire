@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getHousehold } from "@/lib/data/household";
 import { getCircle } from "@/lib/data/circle";
-import { pendingJoin } from "@/lib/join-cookie";
+import { pendingJoin, pendingPlanJoin } from "@/lib/join-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pip } from "@/components/pip";
 import { SetupForm } from "./setup-form";
@@ -36,5 +36,7 @@ async function SetupGate() {
   if ((await getCircle()) !== "none") redirect("/circle");
   const join = await pendingJoin();
   if (join) redirect(`/join/${join}`);
+  const planJoin = await pendingPlanJoin();
+  if (planJoin) redirect(`/plan/${planJoin}`);
   return <SetupForm />;
 }

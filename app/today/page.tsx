@@ -42,7 +42,9 @@ async function TodayContent({ searchParams }: Pick<PageProps<"/today">, "searchP
   const query = parseQuery(params.q);
   const answers = query ? await getQuickAnswer(household, query) : null;
   const notice =
-    params.added === "1"
+    params.joined === "1"
+      ? "Welcome. You're part of the family's plan now."
+      : params.added === "1"
       ? "Item added."
       : params.saved === "1"
         ? "Changes saved."

@@ -7,7 +7,7 @@ const SIGNED_IN_HOME = "/today";
 
 function isPublic(pathname: string): boolean {
   // Invite links open before sign-in, so the page can explain what they are.
-  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/") || pathname.startsWith("/join/");
+  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith("/auth/") || pathname.startsWith("/join/") || pathname.startsWith("/plan/");
 }
 
 /** Refreshes the sign-in session cookie and sends people to the right place. */
